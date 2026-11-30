@@ -147,6 +147,7 @@ PORTRAITS = {
     'crew_portraits.png': ['tomas', 'bea', 'otis', 'marisol_sad', 'gus_angry', 'ruth_night'],
     'town_portraits.png': ['kid', 'phone', 'pip3', 'ruth_tired', 'gus_tired', 'dev_phone'],
     'company_portraits.png': ['kessler', 'kessler_uneasy', 'ruth_torch', 'gus_torch', 'pip4', 'cell'],
+    'sky_portraits.png': ['pip5', 'pip6', 'pip7', 'kid41', 'kid41_down', 'ship'],
 }
 
 # Sprites whose amber lens should stay lit at night: record the lens bounds.

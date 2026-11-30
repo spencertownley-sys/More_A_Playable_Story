@@ -83,7 +83,7 @@ function bot(job) {
       } else tap(CODE[m]);
     });
   const scene = () => M.debug.scene;
-  const st = () => (scene() === 'world' && M.debug.world ? M.debug.world.st : scene() === 'company' && M.debug.net ? M.debug.net.st : scene() === 'town' && M.debug.town ? M.debug.town.st : M.debug.factory ? M.debug.factory.st : null);
+  const st = () => (scene() === 'sky' && M.debug.sky ? M.debug.sky.st : scene() === 'world' && M.debug.world ? M.debug.world.st : scene() === 'company' && M.debug.net ? M.debug.net.st : scene() === 'town' && M.debug.town ? M.debug.town.st : M.debug.factory ? M.debug.factory.st : null);
   let last = null;
   const listen = () => {
     const d = M.dialog;
@@ -329,6 +329,65 @@ function bot(job) {
     out.sci = s.sci;
     out.voicemail = s.voicemail;
     out.fracOpen = s.fracOpen;
+  } else if (job.do === 'sky') {
+    // Chapter 6: look for an aim and a power that reach something not yet
+    // taken, turn to it, and launch. A pause before each launch stands in for
+    // a person lining the shot up.
+    const dbg = M.debug.sky;
+    const s = st();
+    const test = new Function('st', 'sky', 'return ' + (job.until || 'false'));
+    const open = (id) => id && dbg.sky.by[id] && !dbg.sky.by[id].taken;
+    let n = 0;
+    out.launches = 0;
+    const skip = (k) => window.__frame(k * 16.7);
+    while (scene() === 'sky' && n < (job.max || 600000)) {
+      if (test(s, dbg.sky)) break;
+      listen();
+      if (M.dialog.active) {
+        answer();
+        n += 4;
+        continue;
+      }
+      skip(4);
+      n += 4;
+      if (test(s, dbg.sky)) break;
+      if (!s.flags.intro || !dbg.sky.ready() || dbg.sky.probes.length > 1) continue;
+      if (open(dbg.sky.foresee(s.aim, s.power))) {
+        tap('KeyZ');
+        out.launches++;
+        // (in short steps, so the moment a step is waiting for is not slept through)
+        for (let k = 0; k < 30 && !M.dialog.active && !test(s, dbg.sky); k++) skip(5);
+        n += 150;
+        continue;
+      }
+      // the nearest setting, in key presses, that reaches something
+      let best = null;
+      for (let p = 0; p < 10; p++) {
+        for (let a = 0; a < 360; a += 3) {
+          if (!open(dbg.sky.foresee(a, p))) continue;
+          const turn = Math.min((a - s.aim + 360) % 360, (s.aim - a + 360) % 360) / 3;
+          const cost = turn + Math.abs(p - s.power) * 2;
+          if (!best || cost < best.cost) best = { a, p, cost };
+        }
+      }
+      if (!best) {
+        skip(30);
+        n += 30;
+        continue;
+      }
+      let guard = 0;
+      while (s.power !== best.p && guard++ < 12) tap(CODE[s.power < best.p ? 'up' : 'down']);
+      const dir = (best.a - s.aim + 360) % 360 <= 180 ? 'right' : 'left';
+      guard = 0;
+      while (s.aim !== best.a && guard++ < 130) tap(CODE[dir]);
+      n += 40;
+    }
+    out.minutes = +((s.time || 0) / 60).toFixed(1);
+    out.taken = s.taken;
+    out.rings = s.rings;
+    out.ship = s.ship.state;
+    out.lift = s.lift;
+    out.launches = out.launches;
   } else if (job.do === 'wait') {
     tick(job.ticks);
   }
@@ -341,7 +400,7 @@ function bot(job) {
     out.crew = s.crew;
     out.inv = s.inv;
     out.refusals = s.refusals;
-    out.chapter = scene() === 'world' ? 5 : scene() === 'company' ? 4 : scene() === 'town' ? 3 : M.debug.factory ? M.debug.factory.cfg.id : 0;
+    out.chapter = scene() === 'sky' ? 6 : scene() === 'world' ? 5 : scene() === 'company' ? 4 : scene() === 'town' ? 3 : M.debug.factory ? M.debug.factory.cfg.id : 0;
   }
   out.save = JSON.parse(localStorage.getItem('more.save.v2') || 'null');
   out.oldSave = !!localStorage.getItem('more.save.v1');
@@ -450,6 +509,8 @@ const ch4Steps = () => [
 ];
 const ch4Save = (refusals, copied) => ({ name: 'the save', do: 'wait', ticks: 60, expect: (r) => (r.save && r.save.done[4] && r.save.chapter === 4 && !r.save.ending && (typeof refusals === 'function' ? refusals(r.save.refusals[4]) : r.save.refusals[4] === refusals) && r.save.board.copied === copied && Number(r.save.clips) > 1e9) || 'save is wrong: ' + JSON.stringify(r.save && { done: r.save.done, refusals: r.save.refusals, clips: r.save.clips, copied: r.save.board.copied, ending: r.save.ending }) });
 const AFTER_CH4 = { chapter: 4, done: { 1: true, 2: true, 3: true, 4: true }, unlocked: 5, entry: { 1: 0, 2: 767, 3: 2673, 4: 61000000 }, clips: '14000000000', refusals: { 1: 1, 2: 1, 3: 2, 4: 0 }, shorter: true, board: { flags: { intro: true }, copied: true, net: { nodes: [] } } };
+const AFTER_CH5 = { chapter: 5, done: { 1: true, 2: true, 3: true, 4: true, 5: true }, unlocked: 6, entry: { 1: 0, 2: 767, 3: 2673, 4: 61000000, 5: 14000000000 }, clips: '5000000000000000000', refusals: { 1: 1, 2: 1, 3: 2, 4: 0, 5: 0 }, shorter: true, voicemail: true, board: null };
+const ch6Open = () => [toTitle, CONTINUE, { name: 'to the sky', do: 'until', scene: 'sky', max: 800, expect: (r) => r.scene === 'sky' || 'Chapter 6 did not start' }];
 const ch5Open = () => [toTitle, CONTINUE, { name: 'to orbit', do: 'until', scene: 'world', max: 800, expect: (r) => r.scene === 'world' || 'Chapter 5 did not start' }];
 const CONTINUE = { name: 'CONTINUE', do: 'keys', keys: 'A A' };
 const toFloor = (n) => ({ name: 'to the floor', do: 'until', scene: 'factory', max: 800, expect: (r) => (r.scene === 'factory' && r.chapter === n) || 'expected the Chapter ' + n + ' floor, got ' + r.scene + ' ' + r.chapter });
@@ -579,10 +640,50 @@ Object.assign(RUNS, {
       { name: 'ch5 to the end card', do: 'world', max: 600000, shot: 'ch5-end', expect: (r) => r.scene === 'chapterEnd' || 'did not reach the end card: ' + r.scene + ' land ' + r.day + '%' },
       { name: 'the save', do: 'wait', ticks: 60, expect: (r) => (r.save && r.save.done[5] && r.save.voicemail === true && r.save.refusals[5] === 0 && Number(r.save.clips) > 1e16) || 'save is wrong: ' + JSON.stringify(r.save && { done: r.save.done, voicemail: r.save.voicemail, refusals: r.save.refusals, clips: r.save.clips }) },
       endCard(5),
+      { name: 'on to Chapter 6', do: 'until', scene: 'sky', max: 800, expect: (r) => r.scene === 'sky' || 'Chapter 6 did not start' },
+    ],
+  },
+  ch6: {
+    about: "Chapter 6 from a save at the end of Chapter 5, taking the ship and the sun",
+    save: V2(AFTER_CH5),
+    steps: [
+      ...ch6Open(),
+      { name: 'ch6 the moon', do: 'sky', until: 'st.flags.first', max: 60000, shot: 'ch6-start', expect: (r) => (r.flags.includes('first') && r.taken >= 1) || 'nothing taken' },
+      { name: 'ch6 the first ring', do: 'sky', until: 'st.flags.ring', max: 200000, shot: 'ch6-ring', expect: (r) => r.rings >= 1 || 'rings ' + r.rings },
+      { name: 'ch6 a light leaves the shell', do: 'sky', until: "st.ship.state === 'flying' && st.ship.r > 36", max: 300000, shot: 'ch6-light', expect: (r) => r.ship === 'flying' || 'ship ' + r.ship },
+      { name: 'ch6 the light goes out', do: 'sky', until: 'st.gain && st.gain.t > 0.5', max: 300000, shot: 'ch6-gain', expect: (r) => r.ship === 'taken' || 'ship ' + r.ship },
+      { name: 'ch6 the ship', do: 'sky', until: 'st.flags.ship', max: 300000, shot: 'ch6-ship', expect: (r) => (r.ship === 'taken' && r.refusals === 0) || 'ship ' + r.ship },
+      { name: 'ch6 the sun', do: 'sky', until: 'st.flags.sun', max: 400000, shot: 'ch6-sun', expect: (r) => r.lift === true || 'the sun was left' },
+      { name: 'ch6 to the end card', do: 'sky', max: 900000, shot: 'ch6-end', expect: (r) => r.scene === 'chapterEnd' || 'did not reach the end card: ' + r.scene + ' taken ' + r.taken },
+      { name: 'the save', do: 'wait', ticks: 60, expect: (r) => (r.save && r.save.done[6] && r.save.voicemail === true && r.save.ship === 'taken' && r.save.refusals[6] === 0 && !r.save.board.flags.kid && Number(r.save.clips) > 1e24) || 'save is wrong: ' + JSON.stringify(r.save && { done: r.save.done, ship: r.save.ship, refusals: r.save.refusals, clips: r.save.clips, flags: r.save.board.flags }) },
+      endCard(6),
       { name: 'back to the title', do: 'until', scene: 'title', max: 400, expect: (r) => r.scene === 'title' || 'did not return to the title' },
       { name: 'title settles', do: 'wait', ticks: 60 },
       CONTINUE,
-      { name: 'the planet as Pip left it', do: 'until', scene: 'world', max: 800, shot: 'ch5-after', expect: (r) => r.scene === 'world' || 'CONTINUE did not reopen the planet' },
+      { name: 'the sky as Pip left it', do: 'until', scene: 'sky', max: 800, shot: 'ch6-after', expect: (r) => r.scene === 'sky' || 'CONTINUE did not reopen the sky' },
+    ],
+  },
+  'ch6-refuse': {
+    about: 'Chapter 6 saying no every time: the ship gets away, the kid calls, the sun is left',
+    save: V2(AFTER_CH5),
+    steps: [
+      ...ch6Open(),
+      { name: 'the whole chapter, saying no', do: 'sky', pick: { 'LET IT GO': 99, 'ONLY ITS LIGHT': 99 }, max: 900000, shot: 'ch6-refused-end', expect: (r) => r.scene === 'chapterEnd' || 'did not reach the end card: ' + r.scene + ' taken ' + r.taken },
+      { name: 'the save', do: 'wait', ticks: 60, expect: (r) => (r.save && r.save.done[6] && r.save.ship === 'away' && r.save.refusals[6] >= 4 && r.save.refusals[6] <= 6 && r.save.board.flags.kid && r.save.board.lift === false) || 'save is wrong: ' + JSON.stringify(r.save && { done: r.save.done, ship: r.save.ship, refusals: r.save.refusals, flags: r.save.board.flags, lift: r.save.board.lift }) },
+    ],
+  },
+  'ch6-resume': {
+    about: 'Chapter 6 saved part way, the page reloaded, and CONTINUE picks it up',
+    save: V2(AFTER_CH5),
+    steps: [
+      ...ch6Open(),
+      { name: 'ch6 to the first ring', do: 'sky', until: 'st.flags.ring', max: 300000, expect: (r) => r.flags.includes('ring') || 'flags: ' + r.flags },
+      { name: 'pause, SAVE AND QUIT', do: 'keys', keys: 'START down down A', after: 120, expect: (r) => (r.scene === 'title' && r.save && r.save.chapter === 6 && r.save.board.sky) || 'scene ' + r.scene + ', save chapter ' + (r.save && r.save.chapter) },
+      { name: 'reload the page', do: 'reload' },
+      toTitle,
+      CONTINUE,
+      { name: 'back in the sky', do: 'until', scene: 'sky', max: 800, expect: (r) => (r.scene === 'sky' && r.flags.includes('ring') && r.taken >= 2 && r.clips > 1e18) || 'scene ' + r.scene + ' flags ' + r.flags + ' taken ' + r.taken },
+      { name: 'the sky as it was left', do: 'sky', until: 'st.taken >= 4', max: 400000, shot: 'ch6-resumed', expect: (r) => r.taken >= 4 || 'taken ' + r.taken },
     ],
   },
   'ch5-refuse': {
@@ -669,6 +770,8 @@ for (const [link, extra] of [
   ['end4', []],
   ['world', [{ name: 'Chapter 5 intro', do: 'world', until: 'st.flags.intro', max: 30000, expect: (r) => r.flags.includes('intro') || 'the intro did not finish' }]],
   ['end5', []],
+  ['sky', [{ name: 'Chapter 6 intro', do: 'sky', until: 'st.flags.intro', max: 30000, shot: 'sky-start', expect: (r) => r.flags.includes('intro') || 'the intro did not finish' }]],
+  ['end6', []],
   ['endingb', [{ name: 'the second ending plays', do: 'wait', ticks: 900, shot: 'endingb', expect: (r) => r.scene === 'endingB' || 'left the ending' }]],
 ]) {
   RUNS['link-' + link] = {

@@ -11,6 +11,7 @@
     3: { story: 'ch3', open: (save, opts) => M.scenes.town(Object.assign({ save }, opts)) },
     4: { story: 'ch4', open: (save, opts) => M.scenes.company(Object.assign({ save }, opts)) },
     5: { story: 'ch5', open: (save, opts) => M.scenes.world(Object.assign({ save }, opts)) },
+    6: { story: 'ch6', open: (save, opts) => M.scenes.sky(Object.assign({ save }, opts)) },
   };
 
   // The title card, then the chapter. The save carries the count forward.

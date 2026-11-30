@@ -407,5 +407,20 @@
       "d994929e-c83b-4518-b062-d9988471c1f5"
     ],
     "prompt": "A pixel art world map of Earth unrolled flat as an equirectangular map filling the image: all continents in their true shapes and positions, the Pacific split across the left and right edges, ice along the top and bottom, no shading, clouds, borders or text. (see Higgsfield job for the full prompt)"
+  },
+  "sky_portraits.png": {
+    "higgsfield_job_id": "1dfa3af1-375c-41d8-9125-88f3667aea06",
+    "model": "gpt_image_2_5",
+    "quality": "high",
+    "size": [
+      1024,
+      688
+    ],
+    "references": [
+      "fa82672a-e40b-4b66-ad36-2c0f308b3732",
+      "0719171d-bfcd-477d-9218-a31a7de3246c",
+      "bdc00f66-fb8b-41bc-b28f-ec976cd619ce"
+    ],
+    "prompt": "Dialogue portrait sheet, 3 by 2: Pip as the shell, a planet-sized machine sphere with one amber light; a bright sun with one ring of panels; the same sun dim and ember-red inside a lattice of panels; the kid grown up, forty-one, short yellow hair and a striped scarf; the same adult looking down; a small boxy ship with lit windows. (see Higgsfield job for the full prompt)"
   }
 }

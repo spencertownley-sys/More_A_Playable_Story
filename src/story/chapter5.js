@@ -30,7 +30,7 @@
       portrait: 'pip4',
       nextSmall: 'CHAPTER 6',
       nextBig: 'THE SKY',
-      soon: true,
+      next: () => M.scenes.startChapter(6),
       clips: st.clips,
     }),
 

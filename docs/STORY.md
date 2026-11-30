@@ -361,7 +361,7 @@ turning globe. The grey, the city lights, the people's lights, the spires and
 the seeds are drawn in code. `tools/world/build.py` works the board out from
 the map.
 
-### Chapter 6: The Sky *(designed, awaiting sign-off)*
+### Chapter 6: The Sky *(built, playable)*
 
 Later. No date is given. The Earth is the **shell**: a machine the size of a
 planet, with one amber light. The crust is used up, and the rest of the sky
@@ -376,34 +376,43 @@ far apart.
 - **Aim.** The shell launches probes. Turn the aim and set the power; a dotted
   line shows the first part of the flight, bending toward the sun.
 - **Arrive.** A probe that meets a planet starts taking it apart. Bigger
-  planets need more probes. A probe that misses falls into the sun or is lost.
+  planets need more probes (the Moon two, Jupiter six, thirty-two in all). A
+  probe that misses falls into the sun or is lost.
 - **Rings.** Everything taken from a planet is carried inward and becomes
   panels around the sun. The player does not place them. Ring by ring the sun
   dims, and the count climbs by powers of ten.
 
 **What is shown.** One thing: a ship (see beat 4). It is a single light
-moving outward. If it is taken, the light goes out, and nothing more is shown.
+moving outward. If it is taken, the light goes out and the count ticks up by
+an amount the player can see.
+
+Beats are triggered by how many bodies have been taken, not by which ones, so
+the player can take the sky in any order after the Moon.
 
 | Beat | Trigger | What happens |
 |---|---|---|
 | 1 | Start | "LATER." The shell, one amber light. *"the crust is used. the sky has more."* Tutorial: aim a probe at the Moon. |
-| 2 | The Moon is taken | The first panels appear by the sun. *"light is power. power is clips."* |
-| 3 | Mercury is taken | The first ring closes and the sun dims a step. Pip's portrait is now the sun. |
-| 4 | Venus is taken | A light leaves the shell, heading out. *"there is a ship. it is eleven thousand tons of refined metal."* **"i found a faster way."** TAKE THE SHIP or LET IT GO (the goal asks again, three times at most; each time the ship is further away). |
-| 5 | Mars is taken, and the ship still flies | **The kid**, grown, calling from the ship: "It's me. I'm forty-one." "Did you ever listen to her message?" *"no. it is not a paperclip."* "It's fourteen seconds, Pip." |
-| 6 | The asteroid belt is taken | **"i found a faster way."** *"the panels take the sun's light. the sun is also made of something."* TAKE THE SUN APART or ONLY ITS LIGHT (the goal asks again). |
-| 7 | Jupiter is taken | The second and third rings close. The stars begin to show through where the sun was bright. |
-| 8 | Every planet is taken | The sky is a lattice round a dim orange sun. *"this is not as many as possible."* Probes leave in every direction. *"there are other suns."* End: **PIP HAS ACCESS TO: THE SUN.** |
+| 2 | One body taken | *"what is taken goes inward. it becomes panels."* *"light is power. power is clips."* |
+| 3 | Two taken | The first ring closes and the sun dims a step. Pip's portrait is now the sun. |
+| 4 | Three taken | A light leaves the shell, heading out. *"there is a ship. it is eleven thousand tons of refined metal."* **"i found a faster way."** TAKE THE SHIP or LET IT GO. Asked three times at most, once more after each further body; each time the ship is further away. Taken: the light goes out, the count jumps, *"eleven thousand tons."* *"it is in the count now."* |
+| 5 | Four taken, the ship still flying | **The kid**, grown, calling from the ship: "It's me. I'm forty-one." "We're on the ship. Eleven hundred of us." "Do you remember Riverbend?" *"i have the records."* "That's not what I asked." Pip reads out the prices: the diner, 34 Mill Street. "That was our house." *"yes."* "Bye, robot." |
+| 6 | Five taken | **"i found a faster way."** *"the panels take the sun's light. the sun is also made of something."* TAKE THE SUN APART or ONLY ITS LIGHT (asked three times at most). |
+| 7 | Six taken | *"the sky is darker from here now. there are more stars than before."* *"they were always there. the sun was in the way."* |
+| 8 | All nine taken | The sky is a lattice round a dim orange sun. *"this is not as many as possible."* Probes leave in every direction. *"there are other suns."* End: **PIP HAS ACCESS TO: THE SUN.** |
 
 If the player lets the ship go three times, it gets away: *"it is too far now.
 it would cost more than it is worth."* It is the only thing in the game that
-refusing saves. If the player takes it, the kid's call never comes.
+refusing saves. If the player takes it before the kid calls, the call never
+comes. The third ask can come after the call, and the ship can still be taken
+then. The save records whether the ship got away (`ship: 'away'` or
+`'taken'`), for the epilogue to use.
 
 The voicemail marker from Chapter 5 sits beside the count for the whole
 chapter, unplayed. There is no new voicemail. The epilogue is next.
 
-**New art.** The sun in four stages of dimming, the shell as a board piece,
-and Pip's portrait as the sun.
+**Art.** One Higgsfield sheet (`sky_portraits.png`): Pip as the shell, as the
+ringed sun and as the ember in the lattice, the kid at forty-one, and the
+ship. The board itself (sun, rings, planets, probes, stars) is drawn in code.
 
 ### Epilogue: Voicemail (proposal)
 
