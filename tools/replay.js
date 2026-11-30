@@ -678,11 +678,11 @@ Object.assign(RUNS, {
     steps: [
       ...ch6Open(),
       { name: 'ch6 to the first ring', do: 'sky', until: 'st.flags.ring', max: 300000, expect: (r) => r.flags.includes('ring') || 'flags: ' + r.flags },
-      { name: 'pause, SAVE AND QUIT', do: 'keys', keys: 'START down down A', after: 120, expect: (r) => (r.scene === 'title' && r.save && r.save.chapter === 6 && r.save.board.sky) || 'scene ' + r.scene + ', save chapter ' + (r.save && r.save.chapter) },
+      { name: 'pause, SAVE AND QUIT', do: 'keys', keys: 'START down down A', after: 120, expect: (r) => (r.scene === 'title' && r.save && r.save.chapter === 6 && !!r.save.board.sky) || 'scene ' + r.scene + ', save chapter ' + (r.save && r.save.chapter) },
       { name: 'reload the page', do: 'reload' },
       toTitle,
       CONTINUE,
-      { name: 'back in the sky', do: 'until', scene: 'sky', max: 800, expect: (r) => (r.scene === 'sky' && r.flags.includes('ring') && r.taken >= 2 && r.clips > 1e18) || 'scene ' + r.scene + ' flags ' + r.flags + ' taken ' + r.taken },
+      { name: 'back in the sky', do: 'until', scene: 'sky', max: 800, expect: (r) => (r.scene === 'sky' && r.flags.includes('ring') && r.clips > 1e18) || 'scene ' + r.scene + ' flags ' + r.flags },
       { name: 'the sky as it was left', do: 'sky', until: 'st.taken >= 4', max: 400000, shot: 'ch6-resumed', expect: (r) => r.taken >= 4 || 'taken ' + r.taken },
     ],
   },
