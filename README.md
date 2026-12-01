@@ -42,11 +42,11 @@ the PAD button toggles it anywhere.
 | Chapter 4 *The Company*: Harlan's network as a circuit board, switches, phone calls on the lines, the breaker, and the game's second ending | done, Higgsfield art and voice |
 | Chapter 5 *The World*: the planet from orbit, timed throws, the count in powers of ten, the cities, the grid, a call that is not answered | done, Higgsfield art |
 | Chapter 6 *The Sky*: the solar system, probes on paths the sun bends, rings that close round it, one ship | done, Higgsfield art |
-| The epilogue and credits | planned in `docs/STORY.md` |
+| Epilogue *Voicemail*, the second ending's epilogue, and the credits | done, Higgsfield art |
 
 Chapters 1 to 6 take about 10, 15, 15, 15, 12 and 10 minutes. Each ending leads
-straight into the next chapter, carrying the clip count over. After Chapter 6
-ends, CONTINUE shows the sky as Pip left it. Chapter 4 can also end the
+straight into the next chapter, carrying the clip count over. Chapter 6 leads into the
+epilogue and the credits; after that, CONTINUE shows the sky as Pip left it. Chapter 4 can also end the
 whole game early (the second ending, described in `docs/STORY.md`). Once Chapter 2 is unlocked,
 CHAPTERS on the title menu starts any unlocked chapter over.
 
@@ -67,7 +67,7 @@ src/net/              Harlan's network (Chapter 4): the board, the switching eng
 src/world/            the planet (Chapter 5): the engine and the globe; the board itself is src/data/world.js
 src/sky/              the solar system (Chapter 6): orbits, probes, drawing
 src/chapters.js       the chapters in order, and how each one opens
-src/scenes/           boot/cold open/title, prologue, factory, town, company, world, sky, chapter end, the second ending
+src/scenes/           boot/cold open/title, prologue, factory, town, company, world, sky, the epilogues and credits, chapter end, the second ending
 assets/higgsfield/    the Higgsfield originals, plus sources.json (job IDs and prompts)
 assets/art/           game-ready sprites cut from them by tools/art/build.py
 assets/audio/         Ruth's voicemails (embedded into src/data/ by tools/embed-voicemail.mjs)
@@ -134,7 +134,8 @@ Deep links skip straight to a scene (press START on the boot screen):
 `#floor` (Chapter 2, without touching your save), `#end2`, `#town` (Chapter 3,
 without touching your save), `#end3`, `#company` (Chapter 4, likewise), `#end4`,
 `#endingb` (the second ending), `#world` (Chapter 5, likewise), `#end5`,
-`#sky` (Chapter 6, likewise), `#end6`.
+`#sky` (Chapter 6, likewise), `#end6`,
+`#epilogue`, `#epilogueb`, `#credits`.
 
 In the console, `MORE.debug.factory.st.clips = 199` jumps the clip count.
 

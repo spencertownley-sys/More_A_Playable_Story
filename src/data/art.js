@@ -26,6 +26,11 @@
       "w": 384,
       "h": 288
     },
+    "office_spring_bg": {
+      "file": "assets/art/office_spring_bg.png",
+      "w": 384,
+      "h": 288
+    },
     "dev_office": {
       "file": "assets/art/dev_office.png",
       "w": 34,

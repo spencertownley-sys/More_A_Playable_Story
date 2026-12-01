@@ -19,7 +19,7 @@ live site is updated at the end of each one.
 | 4 | The Company | built, about 15 minutes, with the branch into the second ending |
 | 5 | The World | built, about 12 minutes |
 | 6 | The Sky | built, about 10 minutes |
-| end | Voicemail | not started |
+| end | Both epilogues and the credits | built |
 
 Chapter 2 was merged on 27 November 2026. Before that the live game stopped
 after Chapter 1's night scene. It now ends on Chapter 2's end card, which says

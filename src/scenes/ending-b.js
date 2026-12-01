@@ -70,7 +70,7 @@
           leaving = true;
           M.audio.sfx('confirm');
           M.audio.stopMusic(1.0);
-          M.go(() => M.scenes.title(), { out: 1.2 });
+          M.go(() => M.scenes.epilogueB({ clips }), { out: 1.6, in: 1.0 });
         }
       },
       draw() {

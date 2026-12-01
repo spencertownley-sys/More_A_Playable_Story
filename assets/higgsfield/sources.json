@@ -422,5 +422,18 @@
       "bdc00f66-fb8b-41bc-b28f-ec976cd619ce"
     ],
     "prompt": "Dialogue portrait sheet, 3 by 2: Pip as the shell, a planet-sized machine sphere with one amber light; a bright sun with one ring of panels; the same sun dim and ember-red inside a lattice of panels; the kid grown up, forty-one, short yellow hair and a striped scarf; the same adult looking down; a small boxy ship with lit windows. (see Higgsfield job for the full prompt)"
+  },
+  "office_spring.png": {
+    "higgsfield_job_id": "31d853fb-0b5f-4a13-8f98-d0ce78f684a1",
+    "model": "gpt_image_2_5",
+    "quality": "high",
+    "size": [
+      1168,
+      880
+    ],
+    "references": [
+      "54651d6b-2ef2-4f41-bed2-f4c56d2bde01"
+    ],
+    "prompt": "Edit of office.png: the same office with nobody in it, a bright spring midday through the window, the lamps and the terminal off, the wall box dark, a phone on the desk. (see Higgsfield job for the full prompt)"
   }
 }

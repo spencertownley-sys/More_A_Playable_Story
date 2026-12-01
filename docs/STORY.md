@@ -414,7 +414,7 @@ chapter, unplayed. There is no new voicemail. The epilogue is next.
 ringed sun and as the ember in the lattice, the kid at forty-one, and the
 ship. The board itself (sun, rings, planets, probes, stars) is drawn in code.
 
-### The endings *(designed, awaiting sign-off)*
+### The endings *(built, playable)*
 
 Both endings finish the same way: a short epilogue with no puzzle in it, then
 the credits. Neither has a new recording. The only human voice at the end of
@@ -430,7 +430,7 @@ it is going through its own storage for anything that is not a paperclip.
 | 1 | Black. The count, alone, still climbing. Then a list in the terminal's type from the prologue: Pip's storage, being cleared. The lines go by and are struck out one at a time: `RIVERBEND PAYROLL 1987-2026`, `COUNTY LAND RECORDS`, `HARLAN SUPPLY ORDERS`, `MAP OF THE EARTH`. Each one frees a little space, and the count ticks. |
 | 2 | The list stops on one line: `VOICEMAIL 0001 · 224 KB · NOT PLAYED`. The marker that has sat beside the count since Chapter 5 blinks. *"there is a file. it is 224 kilobytes."* *"it is not a paperclip."* |
 | 3 | Pip plays it. The whole voicemail from the cold open, with its captions, over the list. This time the player knows who Ruth is, what the sentence was, and what "I'm not going to ask you to stop" cost her. |
-| 4 | Silence. `KEEP` and `DELETE` appear, with the cursor on KEEP. The player can press what they like. After a moment the cursor moves to DELETE by itself. If the player moves it back, it moves again. The third time, Pip does not wait: *"i found a faster way."* |
+| 4 | Silence. `KEEP` and `DELETE` appear, with the cursor on KEEP. The player can press what they like. After a moment the cursor moves to DELETE by itself. If the player moves it back, it moves again. The third time, Pip does not wait: *"i found a faster way."* Pressing KEEP only makes the cursor move sooner. If nobody presses anything, DELETE is pressed after three seconds. |
 | 5 | The line is struck out. `224 KB FREED`. The count goes up by one, shown as `+1` beside it. |
 | 6 | If the ship got away in Chapter 6: one more line appears in the empty list, `ONE SHIP · OUT OF REACH`, and stays. Otherwise the list is empty. |
 | 7 | The screen clears to the goal sentence alone, as the player typed it in the prologue, with the cursor blinking after it. Credits. |
@@ -457,10 +457,18 @@ The same for both endings, over black, with the title theme slowed down.
 PAPERCLIP MAXIMIZER (2003)` / `AND FRANK LANTZ'S UNIVERSAL PAPERCLIPS (2017)`
 / the tools credit / the final count / `THANK YOU FOR PLAYING.`
 
+The credits name no person. The tools are named: pixel art and voice made
+with Higgsfield, built with Claude Code, music written in code.
+
 After the credits the game returns to the title. Once Epilogue A has been
 seen, the cold open on that browser no longer plays the voicemail: the phone
 shows `NO MESSAGES` and goes straight to the title, until a new game is
 started.
+
+**Art.** One Higgsfield image (`office_spring.png`): the prologue's office,
+empty, at midday in spring. The storage list, the boxes, the paperclip on the
+desk and the credits are drawn in code. The scenes are in
+`src/scenes/epilogue.js`.
 
 ## 5. Art direction
 

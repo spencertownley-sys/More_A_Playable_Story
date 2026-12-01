@@ -54,6 +54,12 @@
         return M.scenes.sky({ debug: true, save: { chapter: 5, done: { 1: true, 2: true, 3: true, 4: true, 5: true }, clips: '5000000000000000000', shorter: true, voicemail: true } });
       case 'end6':
         return M.scenes.chapterEnd(M.STORY.ch6.ending({ clips: 4.4e30, lift: true }));
+      case 'epilogue':
+        return M.scenes.epilogueA({ debug: true, clips: 4.4e30, ship: 'away' });
+      case 'epilogueb':
+        return M.scenes.epilogueB({ clips: 61482113 });
+      case 'credits':
+        return M.scenes.credits({ clips: 4.4e30, ending: 'a' });
       case 'end3':
         return M.scenes.chapterEnd(M.STORY.ch3.ending({ clips: 41000000 }));
       case 'end2':
@@ -125,6 +131,10 @@
     let waitT = 0;
     let endT = 0;
     let beeps = 0;
+    // Once the epilogue has deleted the file, there is nothing to play, until a
+    // new game is started.
+    const saved = M.save.load();
+    const gone = !!(saved && saved.epilogue === 'a');
 
     function finish() {
       M.audio.voicemail.stop();
@@ -141,6 +151,7 @@
           return;
         }
         if (phase === 'ring') {
+          if (gone) beeps = 2; // nothing rings
           if (beeps === 0 && t > 0.8) {
             M.audio.sfx('phoneBeep');
             beeps++;
@@ -149,7 +160,9 @@
             M.audio.sfx('phoneBeep');
             beeps++;
           }
-          if (t > 2.6) phase = 'wait';
+          if (gone) {
+            if (t > 6.0) finish();
+          } else if (t > 2.6) phase = 'wait';
         } else if (phase === 'wait') {
           waitT += dt;
           if (M.audio.voicemail.ready && M.audio.voicemail.play()) {
@@ -189,11 +202,13 @@
         const y = 178;
         g.box(x, y, cw, 38);
         g.text('VOICEMAIL', x + 9, y + 8, P.STEEL_LT);
-        g.textRight(V.from, x + cw - 9, y + 8, P.CREAM);
+        if (!gone) g.textRight(V.from, x + cw - 9, y + 8, P.CREAM);
         const dur = V.duration;
         const cur = phase === 'play' ? playT : phase === 'after' || phase === 'done' ? dur : 0;
         if (phase === 'ring' || phase === 'wait') {
-          if (Math.floor(t * 2.5) % 2 === 0) g.text('1 NEW MESSAGE', x + 9, y + 22, P.ORANGE);
+          if (gone) {
+            if (t > 2.0) g.text('NO MESSAGES', x + 9, y + 22, P.STEEL_DK);
+          } else if (Math.floor(t * 2.5) % 2 === 0) g.text('1 NEW MESSAGE', x + 9, y + 22, P.ORANGE);
         } else {
           g.text(fmtTime(cur), x + 9, y + 22, P.CREAM);
           const bx = x + 50;

@@ -31,7 +31,7 @@
       base: 0,
       asked: {},
       goalBlink: 0,
-      voicemail: true, // Ruth's message, still unplayed
+      voicemail: !(saved && saved.epilogue), // Ruth's message, still unplayed
       lift: false, // the sun itself is being taken apart
       liftDone: 0,
       ship: { state: 'none', a: 0, r: 0, t: 0 }, // none, flying, away (out of reach), taken
@@ -110,7 +110,8 @@
         clips: String(Math.floor(st.clips)),
         refusals,
         shorter: !!(saved && saved.shorter),
-        voicemail: true,
+        voicemail: st.voicemail,
+        epilogue: saved && saved.epilogue, // set once the epilogue has been seen
         ship: st.ship.state, // 'away' if it got out of reach, 'taken' if it did not
         board: {
           time: st.time,
