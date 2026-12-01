@@ -58,6 +58,7 @@ const ORDER = [
   'src/scenes/ending-b.js',
   'src/scenes/world.js',
   'src/scenes/sky.js',
+  'src/scenes/epilogue.js',
   'src/scenes/chapter-end.js',
   'src/chapters.js',
   'src/main.js',

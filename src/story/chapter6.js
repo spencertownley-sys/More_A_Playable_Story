@@ -35,7 +35,7 @@
       portrait: st.lift ? 'pip7' : 'pip6',
       nextSmall: 'EPILOGUE',
       nextBig: 'VOICEMAIL',
-      soon: true,
+      next: () => M.scenes.epilogueA({ clips: st.clips, ship: st.ship && st.ship.state }),
       clips: st.clips,
     }),
 

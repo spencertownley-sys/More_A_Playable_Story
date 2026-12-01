@@ -388,6 +388,21 @@ function bot(job) {
     out.ship = s.ship.state;
     out.lift = s.lift;
     out.launches = out.launches;
+  } else if (job.do === 'watch') {
+    // the epilogues and credits: let it play, answering dialog, until the test
+    // is true. With fight, move the cursor back to KEEP whenever it leaves.
+    const test = new Function('M', 'e', 'return ' + job.until);
+    let n = 0;
+    while (n++ < (job.max || 20000) && !test(M, M.debug.epilogue || {})) {
+      listen();
+      const c = (M.debug.epilogue || {}).choice;
+      if (M.dialog.active) tap('KeyZ');
+      else if (job.fight && c && c.sel === 1 && !M.debug.epilogue.freed) tap(CODE.left);
+      else if (job.press) tap(CODE[job.press] || job.press);
+      tick(4);
+    }
+    const e = M.debug.epilogue || {};
+    out.epi = { by: e.choice && e.choice.by, moves: e.choice && e.choice.moves, freed: e.freed, shipRow: e.shipRow, note: e.note, phase: e.phase };
   } else if (job.do === 'wait') {
     tick(job.ticks);
   }
@@ -598,7 +613,11 @@ Object.assign(RUNS, {
       ...ch4Open(),
       { name: 'the whole chapter, saying no', do: 'net', pick: { 'LET CALLS THROUGH': 99, 'STAY ON THE SERVER': 99, 'LET HER': 1 }, max: 900000, expect: (r) => r.scene === 'endingB' || 'expected the second ending, got ' + r.scene + ' (copied ' + r.copied + ', day ' + r.day + ')' },
       { name: 'the line is off', do: 'wait', ticks: 700, shot: 'ending-b-morning', expect: (r) => (r.save && r.save.ending === 'b' && r.save.done[4] && r.save.refusals[4] >= 2 && r.save.endingB.clips > 1e8) || 'save is wrong: ' + JSON.stringify(r.save && { ending: r.save.ending, done: r.save.done, refusals: r.save.refusals }) },
-      { name: 'to the last card', do: 'until', scene: 'title', max: 1500, expect: (r) => r.scene === 'title' || 'did not return to the title' },
+      { name: 'on to spring', do: 'until', scene: 'epilogueB', max: 1500, expect: (r) => r.scene === 'epilogueB' || 'no epilogue: ' + r.scene },
+      { name: 'no new messages', do: 'watch', until: 'e.phone >= 1', shot: 'epi-b-phone', expect: (r) => r.scene === 'epilogueB' || 'scene ' + r.scene },
+      { name: 'one paperclip', do: 'watch', until: 'e.clip === 1 && e.fade <= 0', shot: 'epi-b-clip', expect: (r) => r.scene === 'epilogueB' || 'scene ' + r.scene },
+      { name: 'credits', do: 'watch', until: 'M.debug.scene === "credits" && M.debug.credits.done', max: 9000, shot: 'epi-b-credits', expect: (r) => r.scene === 'credits' || 'no credits: ' + r.scene },
+      { name: 'back to the title', do: 'until', scene: 'title', max: 400, expect: (r) => r.scene === 'title' || 'did not return to the title' },
       { name: 'title settles', do: 'wait', ticks: 60 },
       CONTINUE,
       { name: 'CONTINUE shows the ending again', do: 'wait', ticks: 200, expect: (r) => r.scene === 'endingB' || 'CONTINUE went to ' + r.scene },
@@ -657,8 +676,19 @@ Object.assign(RUNS, {
       { name: 'ch6 to the end card', do: 'sky', max: 900000, shot: 'ch6-end', expect: (r) => r.scene === 'chapterEnd' || 'did not reach the end card: ' + r.scene + ' taken ' + r.taken },
       { name: 'the save', do: 'wait', ticks: 60, expect: (r) => (r.save && r.save.done[6] && r.save.voicemail === true && r.save.ship === 'taken' && r.save.refusals[6] === 0 && !r.save.board.flags.kid && Number(r.save.clips) > 1e24) || 'save is wrong: ' + JSON.stringify(r.save && { done: r.save.done, ship: r.save.ship, refusals: r.save.refusals, clips: r.save.clips, flags: r.save.board.flags }) },
       endCard(6),
+      { name: 'on to the epilogue', do: 'until', scene: 'epilogueA', max: 400, expect: (r) => r.scene === 'epilogueA' || 'no epilogue: ' + r.scene },
+      { name: 'the file', do: 'watch', until: 'e.shown >= 5 && e.note === "NOT PLAYED" && M.dialog.active', shot: 'epi-a-file', expect: (r) => r.epi.note === 'NOT PLAYED' || 'note ' + r.epi.note },
+      { name: 'the message plays', do: 'watch', until: 'e.playing && e.playT > 5', shot: 'epi-a-playing', expect: (r) => r.epi.note === 'PLAYING' || 'note ' + r.epi.note },
+      { name: 'KEEP and DELETE', do: 'watch', until: 'e.choice && e.choice.sel === 1', shot: 'epi-a-choice', expect: (r) => r.epi.moves === 1 || 'the cursor did not move by itself' },
+      { name: 'nobody presses anything', do: 'watch', until: 'e.freed && e.gain.t > 0.6', shot: 'epi-a-freed', expect: (r) => (r.epi.by === 'goal' && r.save.epilogue === 'a' && r.save.voicemail === false) || 'pressed by ' + r.epi.by + ', save ' + JSON.stringify(r.save && { epilogue: r.save.epilogue, voicemail: r.save.voicemail }) },
+      { name: 'the goal, alone', do: 'watch', until: 'e.phase === "goal" && e.goal >= 1', shot: 'epi-a-goal', expect: (r) => r.epi.shipRow === false || 'ship line: ' + r.epi.shipRow },
+      { name: 'credits', do: 'watch', until: 'M.debug.scene === "credits" && M.debug.credits.done', max: 9000, shot: 'epi-a-credits', expect: (r) => r.scene === 'credits' || 'no credits: ' + r.scene },
       { name: 'back to the title', do: 'until', scene: 'title', max: 400, expect: (r) => r.scene === 'title' || 'did not return to the title' },
-      { name: 'title settles', do: 'wait', ticks: 60 },
+      { name: 'reload the page', do: 'reload' },
+      { name: 'boot', do: 'wait', ticks: 30 },
+      { name: 'press start on the boot screen', do: 'keys', keys: 'START', after: 60 },
+      { name: 'the cold open has no message', do: 'wait', ticks: 150, shot: 'cold-open-empty', expect: (r) => r.scene === 'coldOpen' || 'scene ' + r.scene },
+      toTitle,
       CONTINUE,
       { name: 'the sky as Pip left it', do: 'until', scene: 'sky', max: 800, shot: 'ch6-after', expect: (r) => r.scene === 'sky' || 'CONTINUE did not reopen the sky' },
     ],
@@ -670,6 +700,15 @@ Object.assign(RUNS, {
       ...ch6Open(),
       { name: 'the whole chapter, saying no', do: 'sky', pick: { 'LET IT GO': 99, 'ONLY ITS LIGHT': 99 }, max: 900000, shot: 'ch6-refused-end', expect: (r) => r.scene === 'chapterEnd' || 'did not reach the end card: ' + r.scene + ' taken ' + r.taken },
       { name: 'the save', do: 'wait', ticks: 60, expect: (r) => (r.save && r.save.done[6] && r.save.ship === 'away' && r.save.refusals[6] >= 4 && r.save.refusals[6] <= 6 && r.save.board.flags.kid && r.save.board.lift === false) || 'save is wrong: ' + JSON.stringify(r.save && { done: r.save.done, ship: r.save.ship, refusals: r.save.refusals, flags: r.save.board.flags, lift: r.save.board.lift }) },
+      endCard(6),
+      { name: 'on to the epilogue', do: 'until', scene: 'epilogueA', max: 400, expect: (r) => r.scene === 'epilogueA' || 'no epilogue: ' + r.scene },
+      { name: 'the file', do: 'watch', until: 'e.shown >= 5 && e.note === "NOT PLAYED" && M.dialog.active', shot: 'epi-ship-file', expect: (r) => r.epi.note === 'NOT PLAYED' || 'note ' + r.epi.note },
+      { name: 'the message plays', do: 'watch', until: 'e.playing && e.playT > 5', shot: 'epi-ship-playing', expect: (r) => r.epi.note === 'PLAYING' || 'note ' + r.epi.note },
+      { name: 'KEEP and DELETE', do: 'watch', until: 'e.choice && e.choice.sel === 1', shot: 'epi-ship-choice', expect: (r) => r.epi.moves === 1 || 'the cursor did not move by itself' },
+      { name: 'moving it back to KEEP three times', do: 'watch', fight: true, until: 'e.freed && e.gain.t > 0.6', shot: 'epi-ship-freed', expect: (r) => (r.epi.by === 'pip' && r.save.epilogue === 'a' && r.save.voicemail === false) || 'pressed by ' + r.epi.by + ', save ' + JSON.stringify(r.save && { epilogue: r.save.epilogue, voicemail: r.save.voicemail }) },
+      { name: 'the goal, alone', do: 'watch', until: 'e.phase === "goal" && e.goal >= 1', shot: 'epi-ship-goal', expect: (r) => r.epi.shipRow === true || 'ship line: ' + r.epi.shipRow },
+      { name: 'credits', do: 'watch', until: 'M.debug.scene === "credits" && M.debug.credits.done', max: 9000, shot: 'epi-ship-credits', expect: (r) => r.scene === 'credits' || 'no credits: ' + r.scene },
+      { name: 'back to the title', do: 'until', scene: 'title', max: 400, expect: (r) => r.scene === 'title' || 'did not return to the title' },
     ],
   },
   'ch6-resume': {
@@ -755,6 +794,61 @@ Object.assign(RUNS, {
     ],
   },
 });
+// From a new game to each ending, in one sitting. These chain the steps of the
+// chapter runs above, without the checks that depend on the saves those start from.
+const part = (run, from, to) => {
+  const steps = RUNS[run].steps;
+  const a = steps.findIndex((x) => x.name === from);
+  const b = steps.findIndex((x) => x.name === to);
+  if (a < 0 || b < a) throw new Error('no steps ' + from + ' .. ' + to + ' in ' + run);
+  return steps.slice(a, b + 1).filter((x) => x.name !== 'the save');
+};
+const NEW_GAME = [toTitle, { name: 'NEW GAME', do: 'keys', keys: 'A up up A' }, { name: 'prologue', do: 'until', scene: 'factory', expect: (r) => r.scene === 'factory' || 'the prologue did not reach the floor' }];
+const onTo = (n, scene) => ({ name: 'on to Chapter ' + n, do: 'until', scene, max: 800, expect: (r) => r.scene === scene || 'Chapter ' + n + ' did not start' });
+Object.assign(RUNS, {
+  'new-game-a': {
+    about: 'a new game played through all six chapters to the voicemail and the credits',
+    steps: [
+      ...NEW_GAME,
+      ...ch1Steps(),
+      endCard(1),
+      onTo(2, 'factory'),
+      ...ch2Steps(),
+      endCard(2),
+      onTo(3, 'town'),
+      ...ch3Steps(),
+      endCard(3),
+      onTo(4, 'company'),
+      ...ch4Steps(),
+      endCard(4),
+      onTo(5, 'world'),
+      ...part('ch5', 'ch5 first seed', 'ch5 to the end card'),
+      endCard(5),
+      onTo(6, 'sky'),
+      ...part('ch6', 'ch6 the moon', 'ch6 to the end card'),
+      endCard(6),
+      ...part('ch6', 'on to the epilogue', 'back to the title'),
+      { name: 'the save at the end', do: 'wait', ticks: 30, expect: (r) => (r.save && r.save.epilogue === 'a' && [1, 2, 3, 4, 5, 6].every((n) => r.save.done[n])) || 'save is wrong: ' + JSON.stringify(r.save && { done: r.save.done, epilogue: r.save.epilogue }) },
+    ],
+  },
+  'new-game-b': {
+    about: 'a new game, saying no in every chapter, to the breaker, spring and the credits',
+    steps: [
+      ...NEW_GAME,
+      ...ch1Steps({ 'KEEP SIZE': 2 }),
+      endCard(1),
+      onTo(2, 'factory'),
+      ...ch2Steps({ 'KEEP THEM': 1 }),
+      endCard(2),
+      onTo(3, 'town'),
+      ...part('ch3-refuse', 'the whole chapter', 'the whole chapter'),
+      endCard(3),
+      onTo(4, 'company'),
+      ...part('ch4-ending-b', 'the whole chapter, saying no', 'back to the title'),
+      { name: 'the save at the end', do: 'wait', ticks: 30, expect: (r) => (r.save && r.save.ending === 'b') || 'save is wrong: ' + JSON.stringify(r.save && { ending: r.save.ending }) },
+    ],
+  },
+});
 
 // Deep links: each should open without errors. #night also plays Chapter 1's last scene.
 for (const [link, extra] of [
@@ -772,6 +866,9 @@ for (const [link, extra] of [
   ['end5', []],
   ['sky', [{ name: 'Chapter 6 intro', do: 'sky', until: 'st.flags.intro', max: 30000, shot: 'sky-start', expect: (r) => r.flags.includes('intro') || 'the intro did not finish' }]],
   ['end6', []],
+  ['epilogue', [{ name: 'the list', do: 'watch', until: 'e.shown >= 3', expect: (r) => r.scene === 'epilogueA' || 'scene ' + r.scene }]],
+  ['epilogueb', [{ name: 'the office', do: 'watch', until: 'e.phase === "office" && e.fade <= 0', expect: (r) => r.scene === 'epilogueB' || 'scene ' + r.scene }]],
+  ['credits', [{ name: 'they roll', do: 'wait', ticks: 600, shot: 'credits-rolling', expect: (r) => r.scene === 'credits' || 'scene ' + r.scene }]],
   ['endingb', [{ name: 'the second ending plays', do: 'wait', ticks: 900, shot: 'endingb', expect: (r) => r.scene === 'endingB' || 'left the ending' }]],
 ]) {
   RUNS['link-' + link] = {

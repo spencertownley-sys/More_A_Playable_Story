@@ -59,6 +59,8 @@ SPEC = [
     dict(name='dawn_bg', src='dawn_exterior.png', size=(384, 288)),
     dict(name='office_bg', src='office.png', size=(384, 288)),
     dict(name='terminal_bg', src='terminal_closeup.png', size=(384, 288)),
+    # the same office in spring, empty (Epilogue B)
+    dict(name='office_spring_bg', src='office_spring.png', size=(384, 288)),
     # Dev standing in the office: cut out of an edited copy of the office art
     # by comparing it with the original, so he lines up with office_bg exactly.
     dict(name='dev_office', src='office_dev.png', base='office.png', size=(384, 288), region=(196, 88, 248, 178)),
