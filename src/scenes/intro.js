@@ -49,6 +49,11 @@
         return M.scenes.world({ debug: true, save: { chapter: 4, done: { 1: true, 2: true, 3: true, 4: true }, clips: '14000000000', shorter: true } });
       case 'end5':
         return M.scenes.chapterEnd(M.STORY.ch5.ending({ clips: 3.21e19 }));
+      // Chapter 6 as if Chapter 5 just ended (doesn't touch your save)
+      case 'sky':
+        return M.scenes.sky({ debug: true, save: { chapter: 5, done: { 1: true, 2: true, 3: true, 4: true, 5: true }, clips: '5000000000000000000', shorter: true, voicemail: true } });
+      case 'end6':
+        return M.scenes.chapterEnd(M.STORY.ch6.ending({ clips: 4.4e30, lift: true }));
       case 'end3':
         return M.scenes.chapterEnd(M.STORY.ch3.ending({ clips: 41000000 }));
       case 'end2':

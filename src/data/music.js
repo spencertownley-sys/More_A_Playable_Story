@@ -230,6 +230,20 @@
       ],
     },
 
+    // The sky: almost nothing. One low note and a bell a long way off.
+    sky: {
+      bpm: 54,
+      stepsPerBeat: 4,
+      channels: [
+        { instr: 'pad', pattern: join('A2 ' + hold(63), 'F2 ' + hold(63)) },
+        { instr: 'pad', pattern: join('E3 ' + hold(63), 'C3 ' + hold(63)) },
+        {
+          instr: 'bell',
+          pattern: join('E5 ' + rest(23) + ' A5 ' + rest(15) + ' C6 ' + rest(23), 'C5 ' + rest(31) + ' F5 ' + rest(15) + ' A5 ' + rest(15)),
+        },
+      ],
+    },
+
     // Night: the line is off. A clock and a hum.
     night: {
       bpm: 60,

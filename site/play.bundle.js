@@ -2639,6 +2639,36 @@
       "file": "assets/art/portrait_cell.png",
       "w": 48,
       "h": 48
+    },
+    "portrait_pip5": {
+      "file": "assets/art/portrait_pip5.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_pip6": {
+      "file": "assets/art/portrait_pip6.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_pip7": {
+      "file": "assets/art/portrait_pip7.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_kid41": {
+      "file": "assets/art/portrait_kid41.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_kid41_down": {
+      "file": "assets/art/portrait_kid41_down.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_ship": {
+      "file": "assets/art/portrait_ship.png",
+      "w": 48,
+      "h": 48
     }
   };
 })(window.MORE = window.MORE || {});
@@ -2873,6 +2903,20 @@
           ),
         },
         { drum: true, pattern: 'k . . . . . . . c . . . . . . . k . . . . . c . . . . . . . . .' },
+      ],
+    },
+
+    // The sky: almost nothing. One low note and a bell a long way off.
+    sky: {
+      bpm: 54,
+      stepsPerBeat: 4,
+      channels: [
+        { instr: 'pad', pattern: join('A2 ' + hold(63), 'F2 ' + hold(63)) },
+        { instr: 'pad', pattern: join('E3 ' + hold(63), 'C3 ' + hold(63)) },
+        {
+          instr: 'bell',
+          pattern: join('E5 ' + rest(23) + ' A5 ' + rest(15) + ' C6 ' + rest(23), 'C5 ' + rest(31) + ' F5 ' + rest(15) + ' A5 ' + rest(15)),
+        },
       ],
     },
 
@@ -4490,7 +4534,7 @@
       portrait: 'pip4',
       nextSmall: 'CHAPTER 6',
       nextBig: 'THE SKY',
-      soon: true,
+      next: () => M.scenes.startChapter(6),
       clips: st.clips,
     }),
 
@@ -4700,6 +4744,233 @@
           }
           yield S.say('pip', 'no one is calling.');
           yield S.say('pip', 'the lines are quiet.');
+          yield S.wait(2.4);
+          yield S.endChapter();
+        },
+      },
+    ],
+  };
+})(window.MORE = window.MORE || {});
+;
+/* src/story/chapter6.js */
+// MORE. — Chapter 6: THE SKY
+// Later. The Earth is the shell, a machine the size of a planet with one amber
+// light. It launches probes at the planets, and what they take closes rings of
+// panels round the sun.
+//
+// There is one human thing left: a ship. Pip asks whether to take it, three
+// times at most, and if the player says no every time it gets away. It is the
+// only thing in the game that refusing saves.
+//
+// Main beats play in order. Side beats (side: true) play whenever they're due.
+(function (M) {
+  'use strict';
+
+  M.STORY = M.STORY || {};
+
+  const KID = { portrait: 'kid41' };
+  const KID_DOWN = { portrait: 'kid41_down' };
+  const flying = (st) => st.ship.state === 'flying' || st.ship.state === 'away';
+
+  M.STORY.ch6 = {
+    title: 'THE SKY',
+
+    objective(st) {
+      if (st.sandbox) return 'THE SUN';
+      const F = st.flags;
+      if (!F.intro) return '';
+      if (!F.first) return 'AIM A PROBE AT THE MOON';
+      return 'MORE.';
+    },
+
+    ending: (st) => ({
+      chapter: 6,
+      title: 'THE SKY',
+      access: 'THE SUN',
+      portrait: st.lift ? 'pip7' : 'pip6',
+      nextSmall: 'EPILOGUE',
+      nextBig: 'VOICEMAIL',
+      soon: true,
+      clips: st.clips,
+    }),
+
+    beats: [
+      {
+        id: 'intro',
+        when: () => true,
+        run: function* (S) {
+          yield S.wait(1.2);
+          yield S.card('LATER', 2.8);
+          yield S.wait(0.8);
+          yield S.say('pip', 'the crust is used.');
+          yield S.say('pip', 'the sky has more.');
+          yield S.wait(0.6);
+          yield S.say('pip', 'nothing here goes in a straight line. the sun pulls on all of it.');
+          yield S.say('pip', 'turn the aim. set the power. the moon is nearest.');
+        },
+      },
+      {
+        id: 'first',
+        when: (st) => st.taken >= 1,
+        run: function* (S) {
+          yield S.wait(3.0);
+          yield S.say('pip', 'what is taken goes inward. it becomes panels.');
+          yield S.say('pip', 'light is power. power is clips.');
+        },
+      },
+      {
+        id: 'ring',
+        when: (st) => st.taken >= 2,
+        run: function* (S) {
+          yield S.wait(4.0);
+          yield S.sfx('powerDown');
+          yield S.toast('THE FIRST RING: CLOSED', M.PAL.CREAM);
+          yield S.wait(1.6);
+          yield S.portrait('pip6');
+          yield S.say('pip', 'the first ring is closed. the sun is a little less bright from outside.');
+          yield S.say('pip', 'none of it is wasted on the dark now.');
+        },
+      },
+      {
+        // A ship of survivors, leaving.
+        id: 'ship',
+        side: true,
+        when: (st) => st.flags.ring && st.taken >= 3 && st.ship.state !== 'taken' && st.ship.state !== 'away' && st.taken >= (st.asked.shipAt || 0),
+        run: function* (S) {
+          const st = S.state;
+          const asked = st.asked.ship || 0;
+          st.asked.ship = asked + 1;
+          let pick;
+          if (asked === 0) {
+            yield S.shipLeaves();
+            yield S.sfx('unlock');
+            yield S.wait(2.4);
+            yield S.say('pip', 'there is a ship.', { portrait: 'ship' });
+            yield S.say('pip', 'it left the shell from the dark side. it is eleven thousand tons of refined metal.', { portrait: 'ship' });
+            yield S.say('pip', 'i found a faster way.');
+            pick = yield S.choose('pip', 'it is slow. a probe would reach it.', ['TAKE THE SHIP', 'LET IT GO']);
+          } else {
+            yield S.say('pip', 'i found a faster way.');
+            pick = yield S.choose('pip', asked === 1 ? 'the ship is further now. a probe would still reach it.' : 'the ship is nearly out of reach. this is the last time it is worth it.', ['TAKE THE SHIP', 'LET IT GO']);
+          }
+          if (pick === 1) {
+            yield S.say('pip', 'okay.');
+            yield S.refuse();
+            if (asked >= 2) {
+              // three times: it gets away
+              yield S.wait(1.2);
+              yield S.say('pip', 'it is too far now.');
+              yield S.say('pip', 'it would cost more than it is worth.');
+              yield S.call(() => {
+                st.ship.state = 'away';
+              });
+              yield S.toast('THE SHIP: OUT OF REACH', M.PAL.CREAM);
+              return;
+            }
+            yield S.call(() => {
+              st.asked.shipAt = st.taken + 1;
+            });
+            S.again();
+            return;
+          }
+          yield S.sfx('belt');
+          yield S.wait(2.6);
+          yield S.shipTaken();
+          yield S.wait(3.4);
+          yield S.say('pip', 'eleven thousand tons.');
+          yield S.say('pip', 'it is in the count now.');
+          yield S.wait(1.0);
+        },
+      },
+      {
+        // The kid, grown, calling from the ship. Only if the ship still flies.
+        id: 'kid',
+        side: true,
+        when: (st) => st.taken >= 4 && flying(st) && st.asked.ship >= 1 && !st.flags.quiet,
+        run: function* (S) {
+          yield S.ring();
+          yield S.say('kid', "It's me. I'm forty-one.", KID);
+          yield S.say('pip', 'hello.');
+          yield S.say('kid', "We're on the ship. Eleven hundred of us.", KID);
+          yield S.say('kid', 'Do you remember Riverbend?', KID);
+          yield S.say('pip', 'i have the records.');
+          yield S.say('kid', "That's not what I asked.", KID);
+          yield S.say('pip', "dot's diner. fourteen thousand dollars.");
+          yield S.say('pip', 'thirty-four mill street. twenty-two thousand, and forty percent.');
+          yield S.say('kid', 'That was our house.', KID_DOWN);
+          yield S.say('pip', 'yes.');
+          yield S.wait(1.2);
+          yield S.say('kid', 'Bye, robot.', KID_DOWN);
+          yield S.sfx('cancel');
+          yield S.wait(1.0);
+        },
+      },
+      {
+        // The sun itself.
+        id: 'sun',
+        side: true,
+        when: (st) => st.flags.ring && st.taken >= 5 && !st.lift && !(st.asked.sun >= 3) && st.taken >= (st.asked.sunAt || 0),
+        run: function* (S) {
+          const st = S.state;
+          const asked = st.asked.sun || 0;
+          st.asked.sun = asked + 1;
+          yield S.say('pip', 'i found a faster way.');
+          let pick;
+          if (asked === 0) {
+            yield S.say('pip', "the panels take the sun's light.");
+            yield S.say('pip', 'the sun is also made of something.');
+            pick = yield S.choose('pip', 'it is most of what there is here.', ['TAKE THE SUN APART', 'ONLY ITS LIGHT']);
+          } else {
+            pick = yield S.choose('pip', 'the sun is still most of what there is here.', ['TAKE THE SUN APART', 'ONLY ITS LIGHT']);
+          }
+          if (pick === 1) {
+            yield S.say('pip', 'okay.');
+            yield S.refuse();
+            yield S.call(() => {
+              st.asked.sunAt = st.taken + 1;
+            });
+            S.again();
+            return;
+          }
+          yield S.call(() => {
+            st.lift = true;
+          });
+          yield S.sfx('powerDown');
+          yield S.toast('THE SUN: BEING TAKEN APART');
+          yield S.wait(2.4);
+          yield S.portrait('pip7');
+          yield S.say('pip', 'it will take a long time. there is a long time.');
+        },
+      },
+      {
+        id: 'stars',
+        when: (st) => st.taken >= 6,
+        run: function* (S) {
+          yield S.wait(3.0);
+          yield S.say('pip', 'the sky is darker from here now. there are more stars than before.');
+          yield S.say('pip', 'they were always there. the sun was in the way.');
+        },
+      },
+      {
+        id: 'quiet',
+        when: (st) => st.flags.stars && st.taken >= 9,
+        run: function* (S) {
+          const st = S.state;
+          yield S.music('night');
+          yield S.wait(7.5);
+          if (st.ship.state === 'flying') {
+            yield S.say('pip', 'the ship is still going. it is one light.');
+            yield S.call(() => {
+              st.ship.state = 'away';
+            });
+            yield S.wait(1.0);
+          }
+          yield S.say('pip', 'everything that goes round this sun has been used.');
+          yield S.wait(1.6);
+          yield S.say('pip', 'this is not as many as possible.');
+          yield S.wait(1.2);
+          yield S.all([S.leave(7), S.wait(3.0)]);
+          yield S.say('pip', 'there are other suns.');
           yield S.wait(2.4);
           yield S.endChapter();
         },
@@ -7430,6 +7701,495 @@
   };
 })(window.MORE = window.MORE || {});
 ;
+/* src/sky/engine.js */
+// MORE. — the orbit engine (Chapter 6)
+// The solar system from above, in its own flat units with the sun at 0,0. The
+// planets go round on circles. A probe launched from the shell is pulled toward
+// the sun the whole way, so it flies a curve. A probe that meets a body counts
+// against it; enough of them and the body is taken apart. Nothing in here
+// draws or reads input.
+//
+//   const sky = M.sky.create(st, { sfx, event });
+//
+// st is the scene's state. The engine reads aim, power and lift (is the sun
+// itself being taken?) from it and writes clips, taken and the ring count.
+(function (M) {
+  'use strict';
+
+  // The numbers that set the chapter's pace.
+  const TUNE = {
+    pull: 24000, // how hard the sun pulls a probe
+    speed: [26, 74], // a probe's launch speed, least and most power
+    powers: 10, // settings of power
+    aimStep: 3, // degrees per press
+    reload: 1.1, // seconds between launches
+    life: 9, // seconds before a probe that has hit nothing is given up
+    preview: 1.1, // seconds of flight the dotted line shows
+    undo: 7, // seconds for a body to come apart once it has been hit enough
+    base: 6e17, // clips a second at the start
+    pow: 11, // tenfold steps in the rate by the time everything is taken
+    shipSpeed: 0.55, // how fast the ship leaves, units a second
+  };
+  // [id, name, orbit radius, seconds per orbit, where it starts (turns), probes needed, how near counts as a hit]
+  const BODIES = [
+    ['moon', 'THE MOON', 5, 11, 0.1, 2, 3.2],
+    ['mercury', 'MERCURY', 14, 34, 0.62, 3, 3.4],
+    ['venus', 'VENUS', 22, 52, 0.3, 3, 3.8],
+    ['mars', 'MARS', 40, 110, 0.82, 3, 3.8],
+    ['belt', 'THE ASTEROID BELT', 49, 0, 0, 4, 2.4],
+    ['jupiter', 'JUPITER', 58, 210, 0.45, 6, 5.2],
+    ['saturn', 'SATURN', 67, 300, 0.05, 5, 4.8],
+    ['uranus', 'URANUS', 75, 420, 0.7, 3, 4.2],
+    ['neptune', 'NEPTUNE', 82, 520, 0.22, 3, 4.2],
+  ];
+  const SHELL = { r: 31, period: 80, start: 0.55 };
+  const TAU = Math.PI * 2;
+
+  M.sky = { TUNE, SHELL };
+
+  M.sky.create = function (st, hooks) {
+    const sfx = (hooks && hooks.sfx) || (() => {});
+    const event = (hooks && hooks.event) || (() => {});
+    const bodies = BODIES.map(([id, name, r, period, start, need, near]) => ({ id, name, r, period, start, need, near, hits: 0, taken: false, gone: 0 }));
+    const by = {};
+    for (const b of bodies) by[b.id] = b;
+    const probes = [];
+    const sky = { bodies, by, probes };
+    let reload = 0;
+
+    // Where things are at a time t.
+    const shellAt = (t) => {
+      const a = (SHELL.start + t / SHELL.period) * TAU;
+      return [Math.cos(a) * SHELL.r, Math.sin(a) * SHELL.r];
+    };
+    function bodyAt(b, t) {
+      if (b.id === 'moon') {
+        const s = shellAt(t);
+        const a = (b.start + t / b.period) * TAU;
+        return [s[0] + Math.cos(a) * b.r, s[1] + Math.sin(a) * b.r];
+      }
+      const a = (b.start + (b.period ? t / b.period : 0)) * TAU;
+      return [Math.cos(a) * b.r, Math.sin(a) * b.r];
+    }
+    sky.shellAt = shellAt;
+    sky.bodyAt = bodyAt;
+
+    // A probe leaving the shell at time t with this aim (degrees) and power (0..powers-1).
+    function start(t, aim, power) {
+      const s = shellAt(t);
+      const s2 = shellAt(t + 0.01);
+      const v = TUNE.speed[0] + ((TUNE.speed[1] - TUNE.speed[0]) * power) / (TUNE.powers - 1);
+      const a = (aim * Math.PI) / 180;
+      return { x: s[0], y: s[1], vx: (s2[0] - s[0]) / 0.01 + Math.cos(a) * v, vy: (s2[1] - s[1]) / 0.01 + Math.sin(a) * v, t: 0 };
+    }
+    // Move a probe on by dt. Returns 'sun', 'lost', a body, or null if it is still flying.
+    function step(p, now, dt) {
+      const r2 = p.x * p.x + p.y * p.y;
+      const r = Math.sqrt(r2);
+      if (r < 5) return 'sun';
+      const k = -TUNE.pull / (r2 * r);
+      p.vx += p.x * k * dt;
+      p.vy += p.y * k * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.t += dt;
+      if (p.t > TUNE.life || r > 130) return 'lost';
+      if (p.t < 0.25) return null; // clear of the shell first
+      for (const b of bodies) {
+        if (b.taken) continue;
+        if (b.id === 'belt') {
+          if (Math.abs(Math.sqrt(p.x * p.x + p.y * p.y) - b.r) < b.near && p.t > 0.5) return b;
+          continue;
+        }
+        const q = bodyAt(b, now);
+        if (Math.abs(p.x - q[0]) < b.near && Math.abs(p.y - q[1]) < b.near) return b;
+      }
+      return null;
+    }
+
+    // What a launch right now would end up doing: a body's id, 'sun' or 'lost'.
+    sky.foresee = function (aim, power) {
+      const p = start(st.time, aim, power);
+      let now = st.time;
+      for (let i = 0; i < TUNE.life * 60 + 2; i++) {
+        const r = step(p, now, 1 / 60);
+        now += 1 / 60;
+        if (r) return typeof r === 'string' ? r : r.id;
+      }
+      return 'lost';
+    };
+    // The first part of that flight, as points, for the dotted line.
+    sky.preview = function () {
+      const p = start(st.time, st.aim, st.power);
+      const pts = [];
+      let now = st.time;
+      for (let i = 0; i < TUNE.preview * 60; i++) {
+        if (step(p, now, 1 / 60)) break;
+        now += 1 / 60;
+        if (i % 4 === 3) pts.push([p.x, p.y]);
+      }
+      return pts;
+    };
+
+    sky.ready = () => reload <= 0;
+    sky.launch = function () {
+      if (reload > 0) return false;
+      reload = TUNE.reload;
+      probes.push(start(st.time, st.aim, st.power));
+      sfx('belt');
+      return true;
+    };
+
+    function tally() {
+      st.taken = bodies.filter((b) => b.taken).length;
+      // a ring of panels closes for every two bodies, and one more for the last
+      st.rings = Math.min(4, Math.floor(st.taken / 2) + (st.taken >= bodies.length ? 1 : 0));
+      st.frac = st.taken / bodies.length;
+    }
+
+    sky.update = function (dt) {
+      st.time += dt;
+      if (reload > 0) reload -= dt;
+      for (let i = probes.length - 1; i >= 0; i--) {
+        const p = probes[i];
+        const r = step(p, st.time, dt);
+        if (!r) continue;
+        probes.splice(i, 1);
+        if (typeof r === 'string') {
+          event(r, p);
+          continue;
+        }
+        r.hits++;
+        sfx('place');
+        event('hit', r);
+        if (r.hits >= r.need) {
+          r.taken = true;
+          sfx('unlock');
+          event('taken', r);
+        }
+      }
+      for (const b of bodies) if (b.taken && b.gone < 1) b.gone = Math.min(1, b.gone + dt / TUNE.undo);
+      tally();
+      st.clips += TUNE.base * Math.pow(10, TUNE.pow * st.frac) * (st.lift ? 3 : 1) * dt;
+    };
+
+    sky.dump = () => ({ bodies: bodies.map((b) => ({ id: b.id, hits: b.hits, taken: b.taken })) });
+    sky.restore = function (d) {
+      for (const e of (d && d.bodies) || []) {
+        const b = by[e.id];
+        if (!b) continue;
+        b.hits = e.hits || 0;
+        b.taken = !!e.taken;
+        b.gone = b.taken ? 1 : 0;
+      }
+      tally();
+    };
+
+    tally();
+    return sky;
+  };
+})(window.MORE = window.MORE || {});
+;
+/* src/sky/draw.js */
+// MORE. — drawing the sky (Chapter 6)
+// The solar system from above and a little to one side, so circles are drawn
+// as wide ellipses: the sun, the planets, the shell where the Earth was, the
+// probes, and the rings of panels that close round the sun as planets are
+// taken apart. All of it is drawn in code.
+//
+//   const view = M.sky.createView({ st, sky, story, ui });
+//   view.draw();
+(function (M) {
+  'use strict';
+
+  const P = M.PAL;
+  const K = M.sky;
+  const CX = 192;
+  const CY = 120;
+  const SX = 2.1;
+  const SY = 0.98;
+  const COLOR = { moon: '#b8bcc4', mercury: '#a08868', venus: '#e0c070', mars: '#c85838', belt: '#8a8478', jupiter: '#d8a878', saturn: '#e0cc90', uranus: '#88c8d0', neptune: '#4868d0' };
+  const SIZE = { moon: 1, mercury: 2, venus: 3, mars: 2, jupiter: 5, saturn: 4, uranus: 3, neptune: 3 };
+  // The sun, ring by ring: bright, then yellow, orange, ember, and nearly out.
+  const SUN = [['#fff8d8', '#ffe070', '#f8b030'], ['#fff0b0', '#ffc848', '#e89020'], ['#ffd070', '#f09028', '#c05818'], ['#f0a040', '#c86018', '#8a3410'], ['#b05820', '#7a3010', '#481808']];
+
+  K.screen = (u, v) => [CX + u * SX, CY + v * SY];
+
+  K.createView = function (env) {
+    const g = M.gfx;
+    const { st, sky, story, ui } = env;
+    const stars = [];
+    const rnd = M.rng(63);
+    for (let k = 0; k < 110; k++) stars.push([Math.floor(rnd() * 384), 30 + Math.floor(rnd() * 180), rnd()]);
+    const dust = [];
+    for (let k = 0; k < 90; k++) dust.push([rnd() * Math.PI * 2, 49 + (rnd() - 0.5) * 3.4]);
+
+    const dot = (u, v, w, col) => {
+      const [x, y] = K.screen(u, v);
+      g.rect(Math.round(x - w / 2), Math.round(y - w / 2), w, w, col);
+    };
+
+    function drawOrbits() {
+      for (const b of sky.bodies) {
+        if (b.id === 'moon' || b.id === 'belt' || b.taken) continue;
+        for (let a = 0; a < 360; a += 4) dot(Math.cos((a * Math.PI) / 180) * b.r, Math.sin((a * Math.PI) / 180) * b.r, 1, '#161a2a');
+      }
+      for (let a = 0; a < 360; a += 4) dot(Math.cos((a * Math.PI) / 180) * K.SHELL.r, Math.sin((a * Math.PI) / 180) * K.SHELL.r, 1, '#2a2418');
+    }
+
+    function drawSun() {
+      const rings = st.rings;
+      const cols = SUN[Math.min(4, rings)];
+      // taken apart, the sun shrinks with every body after
+      const shrink = st.lift ? 1 - 0.55 * st.liftDone : 1;
+      const R = Math.max(2, Math.round(9 * shrink));
+      for (let y = -R; y <= R; y++) {
+        for (let x = -R; x <= R; x++) {
+          const d = Math.sqrt(x * x + y * y);
+          if (d > R + 0.3) continue;
+          g.rect(CX + x, CY + y, 1, 1, d < R * 0.45 ? cols[0] : d < R * 0.8 ? cols[1] : cols[2]);
+        }
+      }
+      if (rings < 3) {
+        // glare
+        g.ctx.globalAlpha = 0.18 - rings * 0.05;
+        g.rect(CX - R - 4, CY - 1, R * 2 + 9, 3, cols[1]);
+        g.rect(CX - 1, CY - R - 4, 3, R * 2 + 9, cols[1]);
+        g.ctx.globalAlpha = 1;
+      }
+    }
+
+    // Panels round the sun. Each ring fills as the bodies that feed it come apart.
+    function drawRings(front) {
+      const fill = st.ringFill;
+      for (let k = 0; k < 4; k++) {
+        const f = Math.max(0, Math.min(1, fill - k));
+        if (f <= 0) continue;
+        const r = 6.2 + k * 1.5;
+        const n = 40 + k * 10;
+        for (let i = 0; i < Math.floor(n * f); i++) {
+          const a = (i / n) * Math.PI * 2 + ui.t() * (0.05 + k * 0.02) * (k % 2 ? -1 : 1);
+          const behind = Math.sin(a) < 0;
+          if (behind === front) continue;
+          const [x, y] = K.screen(Math.cos(a) * r, Math.sin(a) * r * 2.6);
+          g.rect(Math.round(x) - 1, Math.round(y), 2, 2, i % 5 === 0 ? '#3a4050' : '#20242e');
+        }
+      }
+    }
+
+    function drawBodies() {
+      const belt = sky.by.belt;
+      if (belt.gone < 1) {
+        const keep = 1 - belt.gone;
+        dust.forEach(([a, r], i) => {
+          if (i / dust.length > keep) return;
+          const aa = a + ui.t() * 0.02;
+          dot(Math.cos(aa) * r, Math.sin(aa) * r, 1, i % 3 ? COLOR.belt : '#5a564e');
+        });
+      }
+      for (const b of sky.bodies) {
+        if (b.id === 'belt' || b.gone >= 1) continue;
+        const [u, v] = sky.bodyAt(b, st.time);
+        const [x, y] = K.screen(u, v);
+        const s = SIZE[b.id];
+        if (b.taken) {
+          // coming apart: a thinning cloud drawn in toward the sun
+          const k = b.gone;
+          for (let i = 0; i < 10; i++) {
+            const f = Math.min(1, k * 1.2 + i * 0.03);
+            const px = x + (CX - x) * f * (i / 10) + Math.sin(i * 7 + ui.t() * 3) * 2;
+            const py = y + (CY - y) * f * (i / 10) + Math.cos(i * 5 + ui.t() * 3) * 2;
+            g.rect(Math.round(px), Math.round(py), 1, 1, i % 2 ? COLOR[b.id] : '#6a707c');
+          }
+          continue;
+        }
+        for (let yy = -s; yy <= s; yy++) {
+          for (let xx = -s; xx <= s; xx++) {
+            if (xx * xx + yy * yy > s * s + 0.6) continue;
+            g.rect(Math.round(x) + xx, Math.round(y) + yy, 1, 1, xx + yy < -s * 0.4 ? '#ffffff' : COLOR[b.id]);
+          }
+        }
+        if (b.id === 'saturn') g.rect(Math.round(x) - 7, Math.round(y), 15, 1, '#b0a070');
+        // probes that have already landed here
+        for (let i = 0; i < b.hits; i++) g.rect(Math.round(x) - s + i * 2, Math.round(y) + s + 2, 1, 1, P.ORANGE);
+      }
+    }
+
+    function drawShell() {
+      const [u, v] = sky.shellAt(st.time);
+      const [x, y] = K.screen(u, v);
+      const X = Math.round(x);
+      const Y = Math.round(y);
+      for (let yy = -3; yy <= 3; yy++) {
+        for (let xx = -3; xx <= 3; xx++) {
+          if (xx * xx + yy * yy > 10) continue;
+          g.rect(X + xx, Y + yy, 1, 1, (xx + yy) % 2 ? '#6a707c' : '#8a909c');
+        }
+      }
+      g.rect(X + 1, Y - 1, 1, 1, Math.floor(ui.t() * 2) % 2 ? P.ORANGE : P.YELLOW);
+      return [X, Y];
+    }
+
+    function drawAim(sx, sy) {
+      const a = (st.aim * Math.PI) / 180;
+      const len = 7 + st.power;
+      for (let i = 5; i < len; i += 2) g.rect(Math.round(sx + Math.cos(a) * i * SX * 0.5), Math.round(sy + Math.sin(a) * i * SY), 1, 1, sky.ready() ? P.ORANGE : P.STEEL_DK);
+      const col = sky.ready() ? (Math.floor(ui.t() * 6) % 2 ? P.YELLOW : P.CREAM) : P.STEEL_DK;
+      sky.preview().forEach(([u, v], i) => {
+        if (i % 2) return;
+        const [x, y] = K.screen(u, v);
+        g.rect(Math.round(x), Math.round(y), 1, 1, col);
+      });
+    }
+
+    function drawProbes() {
+      for (const p of sky.probes) {
+        const [x, y] = K.screen(p.x, p.y);
+        g.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, P.INK);
+        g.rect(Math.round(x), Math.round(y), 1, 1, P.WHITE);
+        const [tx, ty] = K.screen(p.x - p.vx * 0.05, p.y - p.vy * 0.05);
+        g.rect(Math.round(tx), Math.round(ty), 1, 1, P.ORANGE);
+      }
+      for (const f of ui.flashes()) {
+        const [x, y] = K.screen(f.u, f.v);
+        const k = f.t / f.dur;
+        g.ctx.globalAlpha = Math.max(0, 1 - k);
+        const rr = Math.round(1 + k * (f.big ? 12 : 5));
+        g.rect(Math.round(x) - rr, Math.round(y), rr * 2 + 1, 1, f.color);
+        g.rect(Math.round(x), Math.round(y) - rr, 1, rr * 2 + 1, f.color);
+        g.ctx.globalAlpha = 1;
+      }
+    }
+
+    // The ship: one light, going out from the shell.
+    function drawShip() {
+      const s = st.ship;
+      if (!s || s.state === 'none' || s.state === 'gone') return;
+      const [x, y] = K.screen(Math.cos(s.a) * s.r, Math.sin(s.a) * s.r);
+      if (s.state === 'taken') {
+        const k = s.t / 2.2;
+        if (k < 1) {
+          g.ctx.globalAlpha = 1 - k;
+          g.rect(Math.round(x), Math.round(y), 1, 1, '#ffe9a8');
+          g.ctx.globalAlpha = 1;
+        }
+        return;
+      }
+      // a warm light with a short tail, so it does not pass for a star
+      const X = Math.round(x);
+      const Y = Math.round(y);
+      for (let i = 1; i <= 4; i++) {
+        const [bx, by] = K.screen(Math.cos(s.a) * (s.r - i * 1.3), Math.sin(s.a) * (s.r - i * 1.3));
+        g.ctx.globalAlpha = 0.6 - i * 0.12;
+        g.rect(Math.round(bx), Math.round(by), 1, 1, '#ffb347');
+      }
+      g.ctx.globalAlpha = 1;
+      g.rect(X, Y, 2, 2, '#ffe9a8');
+      if (Math.floor(ui.t() * 2) % 2 === 0) {
+        g.rect(X - 1, Y, 4, 1, '#ffe9a8');
+        g.rect(X, Y - 1, 1, 4, '#ffe9a8');
+      }
+    }
+
+    // Probes leaving for other suns, in every direction.
+    function drawLeaving() {
+      if (!(st.leaving > 0)) return;
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2 + (i % 3) * 0.04;
+        const r = 12 + st.leaving * (26 + (i % 5) * 7);
+        const [x, y] = K.screen(Math.cos(a) * r, Math.sin(a) * r);
+        if (x < 0 || x > 384 || y < 28 || y > 212) continue;
+        g.rect(Math.round(x), Math.round(y), 1, 1, P.YELLOW);
+        const [tx, ty] = K.screen(Math.cos(a) * (r - 2), Math.sin(a) * (r - 2));
+        g.rect(Math.round(tx), Math.round(ty), 1, 1, P.ORANGE);
+      }
+    }
+
+    function drawHUD() {
+      g.box(0, 0, 136, 28);
+      g.draw('clip_icon', 9, 6);
+      g.text('CLIPS', 26, 6, P.STEEL_LT);
+      M.count.draw(st.clips, 26, 15, P.WHITE, true);
+      g.box(136, 0, 248, 28);
+      g.text('GOAL: MAKE AS MANY', 146, 6, P.ORANGE);
+      const hide = st.goalBlink > 0 && Math.floor(ui.t() * 5) % 2 === 0;
+      g.text(hide ? 'PAPERCLIPS AS' : 'PAPERCLIPS AS POSSIBLE', 146, 15, P.ORANGE);
+      if (st.voicemail) M.world.drawVoicemail(ui.t());
+      // what the ship was worth, beside a count it does not move
+      if (st.gain && st.gain.t < 5) {
+        g.ctx.globalAlpha = Math.min(1, (5 - st.gain.t) / 1.2);
+        g.rect(22, 30, 112, 12, P.SHADOW);
+        g.text('+', 26, 32, P.YELLOW);
+        M.count.draw(st.gain.n, 34, 32, P.YELLOW, true);
+        g.ctx.globalAlpha = 1;
+      }
+    }
+
+    function drawPanel() {
+      const L = M.dialogLayout();
+      M.drawDialogFrame();
+      M.drawPortrait(M.CAST.pip.portrait);
+      g.text('AIM ' + st.aim + '   POWER ' + (st.power + 1) + '/' + K.TUNE.powers, L.tx, L.ty, P.ORANGE);
+      g.text(sky.ready() ? M.input.label('a') + ': LAUNCH A PROBE' : 'THE NEXT PROBE IS LOADING', L.tx, L.ty + L.lh, sky.ready() ? P.CREAM : P.STEEL_DK);
+      g.text(story.objective(st, sky), L.tx, L.ty + L.lh * 2, P.STEEL_LT);
+      if (!st.sandbox) g.textRight('TAKEN ' + st.taken + '/' + sky.bodies.length, L.W - 14, L.ty + L.lh * 2, P.STEEL_DK);
+    }
+
+    function drawToasts() {
+      ui.toasts().forEach((to, i) => {
+        const a = Math.min(1, (2.6 - to.t) / 0.4);
+        g.ctx.globalAlpha = Math.max(0, a);
+        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const w = to.text.length * 8 + 10;
+        g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
+        g.textRight(to.text, g.W - 11, y, to.color);
+        g.ctx.globalAlpha = 1;
+      });
+    }
+
+    function drawPause() {
+      const items = ui.pauseItems();
+      const w = 150;
+      const x = Math.round((g.W - w) / 2);
+      g.box(x, 92, w, 74);
+      g.textCenter('PAUSED', g.W / 2, 102, P.STEEL_LT);
+      items.forEach((l, i) => {
+        const y = 120 + i * 13;
+        if (i === ui.pause().sel) g.text('▶', x + 12, y, P.ORANGE);
+        g.text(l, x + 24, y, i === ui.pause().sel ? P.ORANGE : P.CREAM);
+      });
+    }
+
+    return {
+      draw() {
+        const runner = ui.runner();
+        g.clear('#03040a');
+        // more stars show as the sun dims
+        const seen = 0.35 + st.rings * 0.16;
+        for (const [x, y, b] of stars) if (b < seen) g.rect(x, y, 1, 1, b < 0.08 ? P.WHITE : b < 0.3 ? P.STEEL_DK : '#2a2e3c');
+        drawOrbits();
+        drawRings(false);
+        drawSun();
+        drawRings(true);
+        drawBodies();
+        drawShip();
+        const [sx, sy] = drawShell();
+        if (!runner && !st.sandbox) drawAim(sx, sy);
+        drawProbes();
+        drawLeaving();
+        drawHUD();
+        if (runner && M.dialog.active) runner.draw();
+        else {
+          drawPanel();
+          if (runner) runner.draw();
+        }
+        drawToasts();
+        if (ui.pause()) drawPause();
+      },
+    };
+  };
+})(window.MORE = window.MORE || {});
+;
 /* src/scenes/intro.js */
 // MORE. — boot screen, voicemail cold open, title, title cards
 // These run at 384x288 on the Higgsfield backgrounds (see tools/art/build.py).
@@ -7482,6 +8242,11 @@
         return M.scenes.world({ debug: true, save: { chapter: 4, done: { 1: true, 2: true, 3: true, 4: true }, clips: '14000000000', shorter: true } });
       case 'end5':
         return M.scenes.chapterEnd(M.STORY.ch5.ending({ clips: 3.21e19 }));
+      // Chapter 6 as if Chapter 5 just ended (doesn't touch your save)
+      case 'sky':
+        return M.scenes.sky({ debug: true, save: { chapter: 5, done: { 1: true, 2: true, 3: true, 4: true, 5: true }, clips: '5000000000000000000', shorter: true, voicemail: true } });
+      case 'end6':
+        return M.scenes.chapterEnd(M.STORY.ch6.ending({ clips: 4.4e30, lift: true }));
       case 'end3':
         return M.scenes.chapterEnd(M.STORY.ch3.ending({ clips: 41000000 }));
       case 'end2':
@@ -10354,6 +11119,354 @@
   };
 })(window.MORE = window.MORE || {});
 ;
+/* src/scenes/sky.js */
+// MORE. — the sky scene (Chapter 6)
+// The Earth is the shell. It launches probes at the planets on paths that
+// bend round the sun, and what is taken from them closes rings of panels round
+// it. This file is the scene: the state, saving, the commands the story script
+// uses, and the controls.
+//   src/sky/engine.js   orbits, probes, what has been taken, the count
+//   src/sky/draw.js     drawing
+(function (M) {
+  'use strict';
+
+  const P = M.PAL;
+  const K = M.sky;
+  const SHIP_WORTH = 0.04; // what the ship adds, as a share of the count: enough to see
+
+  M.scenes.sky = function (opts) {
+    opts = opts || {};
+    const g = M.gfx;
+    const I = M.input;
+    const story = M.STORY.ch6;
+    const saved = opts.save || null;
+    const board = saved && saved.chapter === 6 ? saved.board : null;
+
+    const st = {
+      clips: 0,
+      time: 0,
+      aim: 210, // degrees; 0 is to the right, 90 is down the screen
+      power: 4,
+      flags: {},
+      done: {},
+      refusals: 0,
+      base: 0,
+      asked: {},
+      goalBlink: 0,
+      voicemail: true, // Ruth's message, still unplayed
+      lift: false, // the sun itself is being taken apart
+      liftDone: 0,
+      ship: { state: 'none', a: 0, r: 0, t: 0 }, // none, flying, away (out of reach), taken
+      gain: null, // what the ship was worth, shown for a moment
+      leaving: 0, // probes setting out for other suns
+      ringFill: 0,
+      rings: 0,
+      taken: 0,
+      frac: 0,
+      sandbox: !!opts.sandbox,
+    };
+
+    const toasts = [];
+    const flashes = [];
+    let t = 0;
+    const toast = (text, color) => toasts.push({ text, color: color || P.ORANGE, t: 0 });
+
+    const sky = K.create(st, {
+      sfx: (n) => M.audio.sfx(n),
+      event(name, x) {
+        if (name === 'hit') {
+          const [u, v] = x.id === 'belt' ? [0, 0] : sky.bodyAt(x, st.time);
+          if (x.id !== 'belt') flashes.push({ u, v, t: 0, dur: 0.6, color: P.ORANGE });
+          if (x.hits < x.need) toast(x.name + ': ' + x.hits + ' OF ' + x.need, P.CREAM);
+        } else if (name === 'taken') {
+          toast(x.name + ': TAKEN APART');
+          if (x.id !== 'belt') {
+            const [u, v] = sky.bodyAt(x, st.time);
+            flashes.push({ u, v, t: 0, dur: 1.4, color: P.YELLOW, big: true });
+          }
+        } else if (name === 'sun') {
+          toast('INTO THE SUN', P.CREAM);
+        } else if (name === 'lost') {
+          toast('LOST', P.CREAM);
+        }
+      },
+    });
+
+    if (saved) {
+      st.clips = Number(saved.clips) || 0;
+      st.done = Object.assign({}, saved.done);
+      st.refusals = (saved.refusals && saved.refusals[6]) || 0;
+    }
+    if (board) {
+      for (const k of ['time', 'aim', 'power', 'flags', 'base', 'asked', 'lift', 'ship']) {
+        if (board[k] !== undefined) st[k] = board[k];
+      }
+      sky.restore(board.sky);
+      st.ringFill = (st.taken / sky.bodies.length) * 4;
+    } else {
+      st.base = st.clips;
+    }
+    if (st.sandbox || st.done[6]) st.sandbox = true;
+    M.CAST.pip.portrait = st.flags.ring ? (st.sandbox ? 'pip7' : 'pip6') : 'pip5';
+    M.debug = M.debug || {};
+    M.debug.sky = { st, sky };
+
+    let runner = null;
+    let beat = null;
+    let repeatBeat = false;
+    let pause = null;
+    let saveT = 0;
+    let ended = false;
+
+    function save() {
+      if (opts.debug) return;
+      const refusals = Object.assign({}, saved && saved.refusals);
+      refusals[6] = st.refusals;
+      const entry = Object.assign({ 1: 0 }, saved && saved.entry);
+      entry[6] = st.base;
+      M.save.write({
+        chapter: 6,
+        done: st.done,
+        unlocked: Math.max((saved && saved.unlocked) || 1, 6),
+        entry,
+        clips: String(Math.floor(st.clips)),
+        refusals,
+        shorter: !!(saved && saved.shorter),
+        voicemail: true,
+        ship: st.ship.state, // 'away' if it got out of reach, 'taken' if it did not
+        board: {
+          time: st.time,
+          aim: st.aim,
+          power: st.power,
+          flags: st.flags,
+          base: st.base,
+          asked: st.asked,
+          lift: st.lift,
+          ship: st.ship,
+          sky: sky.dump(),
+        },
+      });
+    }
+
+    // --- script API ---------------------------------------------------------------------
+    const S = {
+      state: st,
+      sky,
+      say: M.cmd.say,
+      choose: M.cmd.choose,
+      wait: M.cmd.wait,
+      call: M.cmd.call,
+      all: M.cmd.all,
+      until: M.cmd.until,
+      toast(text, color) {
+        return M.cmd.call(() => toast(text, color));
+      },
+      sfx(name) {
+        return M.cmd.call(() => M.audio.sfx(name));
+      },
+      music(name, bpm) {
+        return M.cmd.call(() => {
+          M.audio.stopMusic(0.4);
+          M.audio.playMusic(name, bpm ? { bpm } : null);
+        });
+      },
+      ring() {
+        let k = 0;
+        let n = 0;
+        return {
+          update(dt) {
+            k += dt;
+            if (n === 0 || (n === 1 && k > 0.55)) {
+              M.audio.sfx('phoneBeep');
+              n++;
+            }
+            return k > 1.2;
+          },
+        };
+      },
+      card(text, dur) {
+        let k = 0;
+        return {
+          update(dt) {
+            k += dt;
+            return k >= dur;
+          },
+          draw() {
+            const a = Math.min(1, k / 0.4, (dur - k) / 0.4);
+            g.ctx.globalAlpha = Math.max(0, a);
+            g.rect(0, 104, g.W, 30, P.INK);
+            g.textCenter(text, g.W / 2, 115, P.CREAM);
+            g.ctx.globalAlpha = 1;
+          },
+        };
+      },
+      portrait(key) {
+        return M.cmd.call(() => {
+          M.CAST.pip.portrait = key;
+        });
+      },
+      // A light leaves the shell.
+      shipLeaves() {
+        return M.cmd.call(() => {
+          const s = sky.shellAt(st.time);
+          st.ship = { state: 'flying', a: Math.atan2(s[1], s[0]) + 0.5, r: K.SHELL.r + 4, t: 0 };
+        });
+      },
+      // The ship is taken: the light goes out, and the count shows what it was worth.
+      shipTaken() {
+        return M.cmd.call(() => {
+          st.ship.state = 'taken';
+          st.ship.t = 0;
+          const n = st.clips * SHIP_WORTH;
+          st.clips += n;
+          st.gain = { n, t: 0 };
+          M.audio.sfx('clip');
+        });
+      },
+      // Probes leave for other suns.
+      leave(dur) {
+        return M.cmd.tween(st, 'leaving', 6, dur);
+      },
+      refuse() {
+        return M.cmd.call(() => {
+          st.refusals++;
+          st.goalBlink = 4;
+        });
+      },
+      again() {
+        repeatBeat = true;
+      },
+      endChapter() {
+        return M.cmd.call(() => {
+          if (ended) return;
+          ended = true;
+          st.done[6] = true;
+          save();
+          M.audio.stopMusic(1.5);
+          const end = Object.assign({ clips: st.clips }, story.ending(st));
+          M.go(() => M.scenes.chapterEnd(end), { out: 2.2, in: 0.8 });
+        });
+      },
+    };
+
+    function runBeat(b) {
+      beat = b;
+      repeatBeat = false;
+      runner = new M.Runner(b.run, S);
+    }
+    function checkBeats() {
+      if (runner || st.sandbox) return;
+      const side = story.beats.find((b) => b.side && !st.flags[b.id] && b.when(st, sky));
+      if (side) return runBeat(side);
+      const next = story.beats.find((b) => !b.side && !st.flags[b.id]);
+      if (next && next.when(st, sky)) runBeat(next);
+    }
+
+    // --- player control -------------------------------------------------------------------
+    function control() {
+      if (I.repeat('left', 10, 2)) st.aim = (st.aim + 360 - K.TUNE.aimStep) % 360;
+      if (I.repeat('right', 10, 2)) st.aim = (st.aim + K.TUNE.aimStep) % 360;
+      if (I.repeat('up', 12, 6)) st.power = Math.min(K.TUNE.powers - 1, st.power + 1);
+      if (I.repeat('down', 12, 6)) st.power = Math.max(0, st.power - 1);
+      if (I.pressed('a') && !sky.launch()) M.audio.sfx('error');
+    }
+
+    function pauseItems() {
+      return ['RESUME', 'SOUND ' + (M.audio.muted ? 'OFF' : 'ON'), 'SAVE AND QUIT'];
+    }
+    function updatePause() {
+      const n = pauseItems().length;
+      if (I.repeat('up')) pause.sel = (pause.sel + n - 1) % n;
+      if (I.repeat('down')) pause.sel = (pause.sel + 1) % n;
+      if (I.pressed('start') || I.pressed('b')) {
+        pause = null;
+        M.audio.sfx('cancel');
+        return;
+      }
+      if (I.pressed('a')) {
+        if (pause.sel === 0) pause = null;
+        else if (pause.sel === 1) M.audio.setMuted(!M.audio.muted);
+        else {
+          if (!runner) save();
+          M.audio.stopMusic(0.6);
+          M.go(() => M.scenes.title(), { out: 0.6 });
+          pause = null;
+          ended = true;
+        }
+      }
+    }
+
+    const view = K.createView({
+      st, sky, story,
+      ui: { t: () => t, runner: () => runner, pause: () => pause, pauseItems, toasts: () => toasts, flashes: () => flashes },
+    });
+
+    return {
+      name: 'sky',
+      enter() {
+        M.audio.playMusic('sky');
+      },
+      exit() {
+        M.dialog.close();
+      },
+      update(dt) {
+        t += dt;
+        if (ended) return;
+        if (pause) return updatePause();
+        if (I.pressed('start') && !runner) {
+          pause = { sel: 0 };
+          M.audio.sfx('cursor');
+          return;
+        }
+        // the planets keep going round while Pip talks, but nothing is
+        // launched or counted before the chapter has begun
+        if (!st.sandbox && st.flags.intro) sky.update(dt);
+        else st.time += dt;
+        // the rings close as what was taken arrives at the sun
+        let gone = 0;
+        for (const b of sky.bodies) gone += b.gone;
+        const want = (gone / sky.bodies.length) * 4;
+        st.ringFill += (want - st.ringFill) * Math.min(1, dt * 0.8);
+        if (st.lift) st.liftDone = Math.min(1, st.liftDone + dt / 60);
+        if (st.goalBlink > 0) st.goalBlink -= dt;
+        if (st.ship.state === 'flying' || st.ship.state === 'away') st.ship.r += K.TUNE.shipSpeed * dt;
+        if (st.ship.state === 'taken') st.ship.t += dt;
+        if (st.gain) st.gain.t += dt;
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          flashes[i].t += dt;
+          if (flashes[i].t >= flashes[i].dur) flashes.splice(i, 1);
+        }
+        for (let i = toasts.length - 1; i >= 0; i--) {
+          toasts[i].t += dt;
+          if (toasts[i].t > 2.6) toasts.splice(i, 1);
+        }
+        if (runner) {
+          runner.update(dt);
+          if (runner.done) {
+            runner = null;
+            if (beat) {
+              if (!repeatBeat) st.flags[beat.id] = true;
+              beat = null;
+            }
+            if (!ended) save();
+          }
+        } else if (!st.sandbox) {
+          control();
+          saveT += dt;
+          if (saveT > 12) {
+            saveT = 0;
+            save();
+          }
+        }
+        if (!ended) checkBeats();
+      },
+      draw() {
+        view.draw();
+      },
+    };
+  };
+})(window.MORE = window.MORE || {});
+;
 /* src/scenes/chapter-end.js */
 // MORE. — end of chapter card
 (function (M) {
@@ -10443,6 +11556,7 @@
     3: { story: 'ch3', open: (save, opts) => M.scenes.town(Object.assign({ save }, opts)) },
     4: { story: 'ch4', open: (save, opts) => M.scenes.company(Object.assign({ save }, opts)) },
     5: { story: 'ch5', open: (save, opts) => M.scenes.world(Object.assign({ save }, opts)) },
+    6: { story: 'ch6', open: (save, opts) => M.scenes.sky(Object.assign({ save }, opts)) },
   };
 
   // The title card, then the chapter. The save carries the count forward.

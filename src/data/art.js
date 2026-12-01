@@ -504,6 +504,36 @@
       "file": "assets/art/portrait_cell.png",
       "w": 48,
       "h": 48
+    },
+    "portrait_pip5": {
+      "file": "assets/art/portrait_pip5.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_pip6": {
+      "file": "assets/art/portrait_pip6.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_pip7": {
+      "file": "assets/art/portrait_pip7.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_kid41": {
+      "file": "assets/art/portrait_kid41.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_kid41_down": {
+      "file": "assets/art/portrait_kid41_down.png",
+      "w": 48,
+      "h": 48
+    },
+    "portrait_ship": {
+      "file": "assets/art/portrait_ship.png",
+      "w": 48,
+      "h": 48
     }
   };
 })(window.MORE = window.MORE || {});

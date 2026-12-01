@@ -18,7 +18,7 @@ live site is updated at the end of each one.
 | 3 | The Town | built, about 15 minutes |
 | 4 | The Company | built, about 15 minutes, with the branch into the second ending |
 | 5 | The World | built, about 12 minutes |
-| 6 | The Sky | not started |
+| 6 | The Sky | built, about 10 minutes |
 | end | Voicemail | not started |
 
 Chapter 2 was merged on 27 November 2026. Before that the live game stopped
