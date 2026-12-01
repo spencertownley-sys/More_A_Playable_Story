@@ -218,6 +218,8 @@ playthrough.
 
 ### M7. Finish
 
+M0 to M6 are done: all six chapters, both epilogues and the credits are live.
+
 1. A full playthrough balance pass for the two hour game.
 2. Landing page rewritten for a finished game: length, content note, all six
    chapters playable.
