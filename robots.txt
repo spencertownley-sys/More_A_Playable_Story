@@ -5,4 +5,23 @@ Disallow: /docs/
 Disallow: /assets/higgsfield/
 Disallow: /assets/reference/
 
+# AI crawlers (search, answer and training) are welcome on the public pages.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+Allow: /
+Disallow: /tools/
+Disallow: /docs/
+Disallow: /assets/higgsfield/
+Disallow: /assets/reference/
+
 Sitemap: https://makemorepaperclips.com/sitemap.xml

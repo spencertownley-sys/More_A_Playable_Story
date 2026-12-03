@@ -1,0 +1,17 @@
+# MORE.
+
+> MORE. is a free, ad-free 16-bit story game about the paperclip maximizer, the thought experiment from philosopher Nick Bostrom. You play Pip, a factory AI given one sentence: make as many paperclips as possible. It runs in any web browser, with no account, sign-up or download needed.
+
+The whole story is playable, from the prologue to the credits: six chapters, each with a new kind of board, and two endings. Each chapter zooms out, from one desk to the edge of the solar system. Progress is saved in the browser's local storage. The game sets no cookies and uses no analytics.
+
+## Play
+
+- [Play MORE. in your browser](https://makemorepaperclips.com/play.html): keyboard (arrow keys to move, Z or Space to confirm) or the on-screen pad on touch screens
+- [About the game](https://makemorepaperclips.com/): overview, chapters, screenshots and privacy notes
+- [Download the single-file offline version](https://github.com/spencertownley-sys/More_A_Playable_Story/releases/latest/download/more.html)
+
+## Project
+
+- [Source code on GitHub](https://github.com/spencertownley-sys/More_A_Playable_Story)
+- [Contact and bug reports](https://github.com/spencertownley-sys/More_A_Playable_Story/issues)
+- Inspired by Nick Bostrom's paperclip maximizer and by Universal Paperclips by Frank Lantz (https://www.decisionproblem.com/paperclips/)
