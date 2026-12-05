@@ -153,6 +153,19 @@
   .ab [data-btn=a] { right: 0; top: 0; }
   .ab [data-btn=b] { left: 0; bottom: 0; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* Never wider than the stage: at 320px (or 400% zoom) the 1x canvas would be cut off. */
+  #screen { max-width: 100%; height: auto !important; aspect-ratio: 384 / 288; }
+  /* Narrow phones: shrink the touch pad so A, B and the d-pad all fit (targets stay 36px+). */
+  @media (max-width: 360px) {
+    #pad { gap: 6px; padding-left: 0; padding-right: 0; }
+    .dpad { width: 108px; height: 108px; }
+    .dpad button, .dpad .hub { width: 36px; height: 36px; }
+    .dpad [data-btn=up], .dpad [data-btn=down], .dpad .hub { left: 36px; }
+    .dpad [data-btn=left], .dpad [data-btn=right], .dpad .hub { top: 36px; }
+    .dpad button::after { inset: 11px; }
+    .ab { width: 108px; height: 96px; }
+    .ab button { width: 48px; height: 48px; font-size: 16px; }
+  }
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -169,35 +182,35 @@
 </style>
 </head>
 <body>
+<main id="stage">
 <h1 class="visually-hidden">MORE., a 16-bit story game about the paperclip maximizer</h1>
 <noscript><p class="nojs">MORE. needs JavaScript to run. Turn it on and reload, or <a href="./">read about the game</a>.</p></noscript>
-<main id="stage">
   <div id="screen-wrap">
     <canvas id="screen" width="384" height="288" role="img" aria-label="MORE. game screen. Use the arrow keys to move and Z or Space to confirm; the story is told in on-screen text."></canvas>
   </div>
   <div id="pad" aria-hidden="true">
     <div class="dpad">
-      <button data-btn="up" aria-label="Up"></button>
-      <button data-btn="left" aria-label="Left"></button>
+      <button tabindex="-1" data-btn="up" aria-label="Up"></button>
+      <button tabindex="-1" data-btn="left" aria-label="Left"></button>
       <div class="hub"></div>
-      <button data-btn="right" aria-label="Right"></button>
-      <button data-btn="down" aria-label="Down"></button>
+      <button tabindex="-1" data-btn="right" aria-label="Right"></button>
+      <button tabindex="-1" data-btn="down" aria-label="Down"></button>
     </div>
     <div class="mid">
-      <button data-btn="sel">SELECT</button>
-      <button data-btn="start">START</button>
+      <button tabindex="-1" data-btn="sel">SELECT</button>
+      <button tabindex="-1" data-btn="start">START</button>
     </div>
     <div class="ab">
-      <button data-btn="b">B</button>
-      <button data-btn="a">A</button>
+      <button tabindex="-1" data-btn="b">B</button>
+      <button tabindex="-1" data-btn="a">A</button>
     </div>
   </div>
 </main>
-<div id="bar">
+<nav aria-label="Game menu"><div id="bar">
   <a id="home" href="./" title="About the game">ABOUT</a>
   <button id="pad-toggle" type="button" title="Show or hide the on-screen pad">PAD</button>
   <button id="fullscreen" type="button" title="Fullscreen (F)">FULL</button>
-</div>
+</div></nav>
 
 <!-- One bundle of src/**/*.js in load order; regenerate with: node tools/bundle.mjs -->
 <script src="site/play.bundle.js"></script>
