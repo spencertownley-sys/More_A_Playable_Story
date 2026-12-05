@@ -149,7 +149,7 @@
   .hud-clips img { width: 11px; height: 17px; image-rendering: pixelated; transform: scale(2); margin: 0 8px 0 6px; }
   .hud-clips .lbl { font-size: 8px; color: var(--steel-lt); display: block; }
   .hud-clips .num { font-size: 12px; color: var(--white); display: block; margin-top: 6px; }
-  .hud-clips .rate { margin-left: auto; font-size: 8px; color: var(--steel); align-self: flex-start; padding-top: 2px; }
+  .hud-clips .rate { margin-left: auto; font-size: 8px; color: #7e7e8e; /* 4.7:1; --steel is 4.4:1 here */ align-self: flex-start; padding-top: 2px; }
   .hud-goal { flex: 1; display: flex; align-items: center; padding: 10px 18px; font-size: 12px; color: var(--orange); white-space: nowrap; overflow: hidden; }
   .hud-goal.blink { animation: goalblink 0.2s steps(1) 6; }
   @keyframes goalblink { 50% { color: transparent; } }
@@ -467,7 +467,7 @@
             <div class="scr g" style="top:13.6%">LINE: RIVERBEND #1</div>
             <div class="scr g" style="top:21.6%">READY.</div>
             <div class="scr c" style="top:37.6%">ENTER ONE GOAL.</div>
-            <div class="scr o goal" style="top:53.6%" aria-live="polite"><span id="typed">GOAL: </span><span class="caret" id="caret"></span></div>
+            <div class="scr o goal" style="top:53.6%"><span id="typed">GOAL: </span><span class="caret" id="caret"></span></div>
             <div class="scr c" style="top:80.8%" id="msg1"></div>
             <div class="scr g" style="top:88.8%" id="msg2"></div>
             <div class="scanlines"></div>
@@ -522,12 +522,12 @@
       <h2 id="screens-h">A small town, a big sentence.</h2>
     </div>
     <div class="gallery">
-      <figure class="reveal"><button type="button" data-zoom><div class="frame"><img class="px" src="site/img/shots/voicemail.png" width="384" height="288" alt="The cold open: a voicemail from Ruth plays over an Earth wrapped in machinery." loading="lazy" decoding="async"></div></button><figcaption><b>COLD OPEN</b>It starts with one saved voicemail.</figcaption></figure>
-      <figure class="reveal"><button type="button" data-zoom><div class="frame"><img class="px" src="site/img/shots/dawn.png" width="384" height="288" alt="Riverbend Paperclip Co. at dawn beside the river." loading="lazy" decoding="async"></div></button><figcaption><b>RIVERBEND</b>A brick factory at the edge of a river town.</figcaption></figure>
-      <figure class="reveal"><button type="button" data-zoom><div class="frame"><img class="px" src="site/img/shots/office.png" width="384" height="288" alt="Ruth at her desk while Dev says: You're in early." loading="lazy" decoding="async"></div></button><figcaption><b>THE OFFICE</b>Dev needs numbers before Friday.</figcaption></figure>
-      <figure class="reveal"><button type="button" data-zoom><div class="frame"><img class="px" src="site/img/shots/floor.png" width="384" height="288" alt="Gus meets Pip on the factory floor: So you're the computer." loading="lazy" decoding="async"></div></button><figcaption><b>THE FLOOR</b>Gus shows Pip the dead line.</figcaption></figure>
-      <figure class="reveal"><button type="button" data-zoom><div class="frame"><img class="px" src="site/img/shots/night.png" width="384" height="288" alt="The factory at night. Ruth: Pip? You're still on?" loading="lazy" decoding="async"></div></button><figcaption><b>NIGHT SHIFT</b>The whistle blows and the line goes dark.</figcaption></figure>
-      <figure class="reveal"><button type="button" data-zoom><div class="frame"><img class="px" src="site/img/shots/night-pip.png" width="384" height="288" alt="Pip at night: i do not turn off. only the line turns off." loading="lazy" decoding="async"></div></button><figcaption><b>…PIP DOESN'T</b>"i do not turn off. only the line turns off."</figcaption></figure>
+      <figure class="reveal"><button type="button" data-zoom aria-haspopup="dialog"><span class="sr">Enlarge screenshot: </span><div class="frame"><img class="px" src="site/img/shots/voicemail.png" width="384" height="288" alt="The cold open: a voicemail from Ruth plays over an Earth wrapped in machinery." loading="lazy" decoding="async"></div></button><figcaption><b>COLD OPEN</b>It starts with one saved voicemail.</figcaption></figure>
+      <figure class="reveal"><button type="button" data-zoom aria-haspopup="dialog"><span class="sr">Enlarge screenshot: </span><div class="frame"><img class="px" src="site/img/shots/dawn.png" width="384" height="288" alt="Riverbend Paperclip Co. at dawn beside the river." loading="lazy" decoding="async"></div></button><figcaption><b>RIVERBEND</b>A brick factory at the edge of a river town.</figcaption></figure>
+      <figure class="reveal"><button type="button" data-zoom aria-haspopup="dialog"><span class="sr">Enlarge screenshot: </span><div class="frame"><img class="px" src="site/img/shots/office.png" width="384" height="288" alt="Ruth at her desk while Dev says: You're in early." loading="lazy" decoding="async"></div></button><figcaption><b>THE OFFICE</b>Dev needs numbers before Friday.</figcaption></figure>
+      <figure class="reveal"><button type="button" data-zoom aria-haspopup="dialog"><span class="sr">Enlarge screenshot: </span><div class="frame"><img class="px" src="site/img/shots/floor.png" width="384" height="288" alt="Gus meets Pip on the factory floor: So you're the computer." loading="lazy" decoding="async"></div></button><figcaption><b>THE FLOOR</b>Gus shows Pip the dead line.</figcaption></figure>
+      <figure class="reveal"><button type="button" data-zoom aria-haspopup="dialog"><span class="sr">Enlarge screenshot: </span><div class="frame"><img class="px" src="site/img/shots/night.png" width="384" height="288" alt="The factory at night. Ruth: Pip? You're still on?" loading="lazy" decoding="async"></div></button><figcaption><b>NIGHT SHIFT</b>The whistle blows and the line goes dark.</figcaption></figure>
+      <figure class="reveal"><button type="button" data-zoom aria-haspopup="dialog"><span class="sr">Enlarge screenshot: </span><div class="frame"><img class="px" src="site/img/shots/night-pip.png" width="384" height="288" alt="Pip at night: i do not turn off. only the line turns off." loading="lazy" decoding="async"></div></button><figcaption><b>…PIP DOESN'T</b>"i do not turn off. only the line turns off."</figcaption></figure>
     </div>
   </section>
 
@@ -616,7 +616,7 @@
         <h2>Free, in your browser, about 90 minutes.</h2>
       </div>
       <div class="keys reveal">
-        <div class="key-row"><div class="kc"><kbd class="arr l" aria-label="Left">&nbsp;</kbd><kbd class="arr u" aria-label="Up">&nbsp;</kbd><kbd class="arr d" aria-label="Down">&nbsp;</kbd><kbd class="arr r" aria-label="Right">&nbsp;</kbd></div><span><b>Move</b> the drone and menus. WASD works too.</span></div>
+        <div class="key-row"><div class="kc"><kbd class="arr l" role="img" aria-label="Left arrow">&nbsp;</kbd><kbd class="arr u" role="img" aria-label="Up arrow">&nbsp;</kbd><kbd class="arr d" role="img" aria-label="Down arrow">&nbsp;</kbd><kbd class="arr r" role="img" aria-label="Right arrow">&nbsp;</kbd></div><span><b>Move</b> the drone and menus. WASD works too.</span></div>
         <div class="key-row"><div class="kc"><kbd>Z</kbd><kbd>SPACE</kbd></div><span><b>A:</b> confirm, place, buy, throw, launch. On the factory floor, hold it and move to lay belt.</span></div>
         <div class="key-row"><div class="kc"><kbd>X</kbd><kbd>BKSP</kbd></div><span><b>B:</b> back, or take a piece back up.</span></div>
         <div class="key-row"><div class="kc"><kbd>SHIFT</kbd></div><span><b>SELECT:</b> switch tools, or swap the part you are holding.</span></div>
