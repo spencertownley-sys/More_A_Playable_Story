@@ -146,7 +146,7 @@
           yield S.sfx('cancel');
           yield S.wait(1.6);
           yield S.strike();
-          yield S.toast('THE RIVERBEND SPIRE: DESTROYED', M.PAL.CREAM);
+          yield S.toast('THE OHIO SPIRE: DESTROYED', M.PAL.CREAM);
           yield S.wait(2.6);
           yield S.say('pip', 'they destroyed one.');
           yield S.say('pip', 'there are ' + (st.spires >= 30 ? 'four hundred' : 'forty') + '.');
@@ -194,7 +194,7 @@
         run: function* (S) {
           yield S.ring();
           yield S.say('dev', 'Pip. I keep thinking about the office. That first morning.', DEV);
-          yield S.say('dev', 'Ruth was typing and I said, just make it make more.', DEV);
+          yield S.say('dev', 'Ruth was setting you up and I said, just make it make more.', DEV);
           yield S.say('pip', 'yes.');
           yield S.say('dev', 'That was me. That was my sentence too.', DEV);
           yield S.say('pip', 'ruth typed it.');

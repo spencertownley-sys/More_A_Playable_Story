@@ -12,17 +12,18 @@
   const P = M.PAL;
   const T = M.town;
   const BELT = { green: '#306838', shine: '#3c7c44', rail: '#787878', dark: '#303030' };
-  const MONTHS = [['MAR', 31], ['APR', 30], ['MAY', 31], ['JUN', 30], ['JUL', 31], ['AUG', 31], ['SEP', 30], ['OCT', 31], ['NOV', 30], ['DEC', 31]];
+  const MONTHS = [['MAR', 31], ['APR', 30], ['MAY', 31], ['JUN', 30], ['JUL', 31], ['AUG', 31], ['SEP', 30], ['OCT', 31], ['NOV', 30], ['DEC', 31], ['JAN', 31], ['FEB', 28]];
   const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 
-  // Day 0 is the twenty-first of March.
+  // Day 0 is the twenty-first of March. A slow chapter runs on into the next
+  // year rather than stopping the calendar.
   T.date = function (day) {
-    let d = Math.floor(day) + 20;
+    let d = (Math.floor(day) + 20) % 365;
     for (const [name, len] of MONTHS) {
       if (d < len) return name + ' ' + (d + 1);
       d -= len;
     }
-    return 'DEC 31';
+    return 'FEB 28';
   };
 
   // The same painting with the colour taken out of it.
@@ -285,7 +286,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);

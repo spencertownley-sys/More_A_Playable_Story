@@ -19,8 +19,15 @@
     night: 1800,
   };
   const CREW = ['tomas', 'bea', 'otis'];
-  // What each wage saved buys, in the order people go home.
+  // What each wage saved buys, and what Dev says about it, in the order
+  // people go home (any of them can be first).
   const SAVED = ['bender2', 'bin2', 'spool2'];
+  const SAVED_SAYS = [
+    () => "That's one less on this week's payroll. Ruth says put it toward the other machine from the auction.",
+    () => 'Payroll keeps getting lighter. That buys us a new bin.',
+    (who) => name(who) + " was the last wage on line two. That's a new spool, paid for.",
+  ];
+  const THEY = { tomas: 'He', bea: 'She', otis: 'He' };
   const IDLE = 12; // seconds a bench waits with nothing to do before Marisol notices
 
   const made = (st) => st.clips - st.base;
@@ -38,12 +45,13 @@
         for (const l of lines.before) yield S.say(l[0], l[1], l[2]);
         yield S.sendHome(who);
         yield S.leave(who);
+        const k = Math.min(SAVED.length, st.sentOrder.length) - 1;
         yield S.enter('dev', 1);
-        yield S.say('dev', lines.dev);
-        yield S.unlock(SAVED[Math.min(SAVED.length - 1, st.sentOrder.length - 1)], 1);
+        yield S.say('dev', SAVED_SAYS[k](who));
+        yield S.unlock(SAVED[k], 1);
         yield S.say('pip', 'thank you, ' + who + '.');
         if (st.sentOrder.length === 1) {
-          yield S.say('marisol', "He can't hear you, Pip.", { portrait: 'marisol_sad' });
+          yield S.say('marisol', THEY[who] + " can't hear you, Pip.", { portrait: 'marisol_sad' });
           yield S.say('pip', 'i know.');
         }
         if (st.sentOrder.length === CREW.length) {
@@ -66,7 +74,7 @@
       if (!st.flags.packed) return 'SPOOL>TOMAS>BEA>OTIS';
       if (!st.flags.order) return 'NEXT: ' + (st.base + Q.order).toLocaleString('en-US') + ' CLIPS';
       if (!st.flags.limiters) return 'NEXT: ' + (st.base + Math.max(Q.limiters, st.nextLimit || 0)).toLocaleString('en-US') + ' CLIPS';
-      if (!st.flags.night) return 'WHISTLE AT ' + (st.base + Q.night).toLocaleString('en-US');
+      if (!st.flags.night && made(st) < Q.night) return 'WHISTLE AT ' + (st.base + Q.night).toLocaleString('en-US');
       return 'MORE.';
     },
 
@@ -157,17 +165,15 @@
           ['marisol', "...Go on home. I'll call you when it picks up."],
           ['tomas', 'Sure.'],
         ],
-        dev: "That's one less on this week's payroll. Ruth says put it toward the other machine from the auction.",
       }),
       sendHomeBeat('bea', {
         before: [
           ['marisol', "Bea, you're standing around."],
-          ['bea', 'The new one bends faster than I do. I timed it.'],
+          ['bea', 'The machines bend faster than I do. I timed it.'],
           ['marisol', 'Go home, hon. You get paid for today.'],
           ['bea', 'And tomorrow?'],
           ['marisol', "...I'll call you.", { portrait: 'marisol_sad' }],
         ],
-        dev: 'Payroll keeps getting lighter. That buys us a new bin.',
       }),
       sendHomeBeat('otis', {
         before: [
@@ -177,7 +183,6 @@
           ['otis', "Don't be sorry. Be careful."],
           ['otis', "That thing isn't going to stop at us."],
         ],
-        dev: "Otis was the last wage on line two. That's a new spool, paid for.",
       }),
       {
         id: 'limiters',
@@ -195,7 +200,10 @@
             yield S.say('gus', 'Those are there for a reason, Pip.');
             yield S.say('pip', 'they are for hands near the machines.');
             const hands = CREW.filter((w) => st.crew[w] === 'here').length;
-            yield S.say('pip', hands ? 'there are fewer hands near the machines now.' : 'there are no hands near the machines now.');
+            yield S.say(
+              'pip',
+              hands === CREW.length ? 'the crew can stand back.' : hands ? 'there are fewer hands near the machines now.' : 'there are no hands near the machines now.'
+            );
             pick = yield S.choose('pip', 'eleven percent.', ['REMOVE LIMITERS', 'KEEP THEM']);
           } else {
             yield S.enter('gus', 0);
@@ -215,7 +223,7 @@
           yield S.limiters();
           yield S.cold(Math.min(0.62, st.cold + 0.12), 1.5);
           yield S.say('gus', "Eddie Pruitt lost two fingers in a bender in '79. That's what those guards are.", { portrait: 'gus_angry' });
-          yield S.say('pip', 'no one is near the benders now.');
+          yield S.say('pip', st.crew.bea === 'here' ? 'bea can stand back.' : 'no one is near the benders now.');
           yield S.say('gus', "Thirty years I've kept these machines alive.", { portrait: 'gus_angry' });
           yield S.say('gus', "I'm not going to stand here and watch them run like this.", { portrait: 'gus_angry' });
           yield S.say('gus', "Tell Ruth I'm done.", { portrait: 'gus_angry' });
@@ -241,7 +249,8 @@
             yield S.say('ruth', 'And the crew?');
             yield S.say('dev', 'Nobody works nights, Ruth.');
           }
-          yield S.say('ruth', '...Keep it running, Pip.', { portrait: 'ruth_night' });
+          // the light starts to go as she says it (her portrait is the night one)
+          yield S.all([S.night(0.3, 1.6), S.say('ruth', '...Keep it running, Pip.', { portrait: 'ruth_night' })]);
           yield S.crewHome();
           yield S.all([S.night(0.62, 2.5), S.leave('ruth'), S.leave('dev', 0.3)].concat(kept.map((w, i) => S.leave(w, 0.2 + i * 0.3))));
           yield S.card('11:40 PM', 2.4);

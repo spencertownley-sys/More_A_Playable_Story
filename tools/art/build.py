@@ -51,6 +51,7 @@ CHAR_ROWS = {
     'gus': (538, 690),
     'kid': (722, 850),
 }
+SIDE_LEFT = {'ruth': (3,), 'marisol': (3,), 'tomas': (3,)}
 
 SPEC = [
     # full-screen backgrounds (384x288, the game's frame)
@@ -83,15 +84,18 @@ SPEC = [
     dict(name='drone', src=PIP, box=(226, 236, 126, 130), scale=4.9, key=True),
     dict(name='pip_wall', src=PIP, box=(26, 200, 150, 250), scale=4.9, key=True),
     dict(name='clip_icon', src='ui_kit.png', box=(455, 278, 72, 100), scale=5.0, key=True),
-    # characters: 5 frames each (front, front step, back, side, side step)
+    # characters: 5 frames each (front, front step, back, side, side step).
+    # The side frames face right; the sheets drew some first side frames
+    # facing left, so those are mirrored (SIDE_LEFT).
     *[
-        dict(name=n, src=CHARS, frames=[(c0, r0, c1 - c0, r1 - r0) for (c0, c1) in CHAR_COLS], scale=CS, key=True)
+        dict(name=n, src=CHARS, frames=[(c0, r0, c1 - c0, r1 - r0) for (c0, c1) in CHAR_COLS], scale=CS, key=True,
+             mirror=SIDE_LEFT.get(n, ()))
         for n, (r0, r1) in CHAR_ROWS.items()
     ],
     # Chapter 2: Marisol's crew, same five frames. Scaled per person so they
     # stand about as tall as the first cast (Otis is the tall one).
     *[
-        dict(name=n, src=CREW, frames=boxes, scale=sc, key=True)
+        dict(name=n, src=CREW, frames=boxes, scale=sc, key=True, pockets=False, mirror=SIDE_LEFT.get(n, ()))
         for n, sc, boxes in [
             ('tomas', 4.8, [(265, 119, 93, 154), (422, 119, 94, 154), (584, 120, 86, 153), (746, 120, 75, 153), (901, 121, 73, 152)]),
             ('bea', 5.3, [(272, 333, 85, 166), (423, 334, 86, 165), (583, 333, 82, 166), (732, 333, 83, 164), (885, 333, 83, 164)]),
@@ -169,18 +173,22 @@ def sheet_bg(img):
     return np.array([(v >> 16) & 255, (v >> 8) & 255, v & 255])
 
 
-def key_out(crop, bg, tol=40):
+def key_out(crop, bg, tol=40, pockets=True):
     """Alpha mask: remove the sheet background.
 
     Background-coloured regions touching the crop border go, and so do larger
     background-coloured pockets cut off by the sheet's grid lines. Sprites use
     near-black outlines, which are far enough from the sheet colour to survive.
+    pockets=False keeps the enclosed pockets: on a near-black sheet, dark hair
+    is close enough to the sheet colour to be taken for one.
     """
     near = np.abs(crop - bg).sum(-1) <= tol
     lab, n = ndimage.label(near)
     border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    sizes = ndimage.sum(near, lab, index=np.arange(1, n + 1))
-    big = {i + 1 for i, sz in enumerate(sizes) if sz > 60}
+    big = set()
+    if pockets:
+        sizes = ndimage.sum(near, lab, index=np.arange(1, n + 1))
+        big = {i + 1 for i, sz in enumerate(sizes) if sz > 60}
     clear = np.isin(lab, list(border | big))
     return ~clear
 
@@ -218,10 +226,19 @@ def trim(rgba):
     return rgba[ys.min(): ys.max() + 1, xs.min(): xs.max() + 1]
 
 
-def extract(img, bg, box, scale=None, size=None, key=False):
+def despeckle(rgba):
+    """Drop lone pixels (no opaque neighbour), left by specks on the sheet."""
+    on = rgba[..., 3] > 0
+    near = ndimage.convolve(on.astype(int), np.ones((3, 3), int), mode='constant') - on
+    out = rgba.copy()
+    out[on & (near == 0)] = 0
+    return trim(out)
+
+
+def extract(img, bg, box, scale=None, size=None, key=False, pockets=True):
     x, y, w, h = box
     crop = img[y: y + h, x: x + w]
-    alpha = key_out(crop, bg) if key else None
+    alpha = key_out(crop, bg, pockets=pockets) if key else None
     if alpha is not None:
         # tighten the crop to the object before snapping so the grid lines up with it
         ys, xs = np.nonzero(alpha)
@@ -318,7 +335,9 @@ def main():
             save(spec['name'], rgba, manifest, x=x, y=y)
             continue
         if 'frames' in spec:
-            frames = [extract(img, bg, b, spec.get('scale'), None, True) for b in spec['frames']]
+            frames = [despeckle(extract(img, bg, b, spec.get('scale'), None, True, spec.get('pockets', True))) for b in spec['frames']]
+            # walking left flips the side view, so both side frames have to face right
+            frames = [f[:, ::-1] if i in spec.get('mirror', ()) else f for i, f in enumerate(frames)]
             fw = max(f.shape[1] for f in frames)
             fh = max(f.shape[0] for f in frames)
             strip = np.zeros((fh, fw * len(frames), 4), dtype=np.uint8)

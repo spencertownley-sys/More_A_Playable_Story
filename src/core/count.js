@@ -12,7 +12,11 @@
     n = Math.max(0, n);
     if (!sci && n < 1e9) return { digits: Math.floor(n).toLocaleString('en-US') };
     // from a billion the digits no longer fit the HUD's box
-    if (!sci && n < SCI_FROM) return { digits: (Math.floor(n / 1e7) / 100).toFixed(n < 1e11 ? 2 : 1) + ' BILLION' };
+    if (!sci && n < SCI_FROM) {
+      // cut, never round: 999.96 billion is not "1000.0 BILLION"
+      const b = n < 1e11 ? (Math.floor(n / 1e7) / 100).toFixed(2) : (Math.floor(n / 1e8) / 10).toFixed(1);
+      return { digits: b + ' BILLION' };
+    }
     let power = Math.floor(Math.log10(Math.max(1, n)));
     let mantissa = Math.floor((n / Math.pow(10, power)) * 100) / 100;
     if (mantissa >= 10) {

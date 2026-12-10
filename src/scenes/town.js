@@ -219,7 +219,10 @@
       },
       // Someone leaves a place: a truck, or the school bus.
       leave(id, kind) {
-        return M.cmd.call(() => depart(town.by[id], kind));
+        return M.cmd.call(() => {
+          town.by[id].moved = true; // building there later sends nobody else away
+          depart(town.by[id], kind);
+        });
       },
       // A voicemail from Ruth: the phone, then her words on a clock.
       voicemail(v) {

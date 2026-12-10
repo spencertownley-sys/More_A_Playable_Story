@@ -175,10 +175,10 @@
     },
     "kid": {
       "file": "assets/art/kid.png",
-      "w": 85,
+      "w": 80,
       "h": 27,
       "frames": 5,
-      "fw": 17,
+      "fw": 16,
       "fh": 27
     },
     "tomas": {

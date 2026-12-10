@@ -209,7 +209,11 @@
           }
         }
       }
-      if (waitT > 1.2) st.waited = true;
+      if (waitT > 1.2) {
+        // calls held orders up: the story may ask about it (again, only after more waiting)
+        st.waited = true;
+        waitT = 0;
+      }
       for (const n of nodes) if (n.busy > 0) n.busy -= dt;
       // depots run down
       let online = 0;

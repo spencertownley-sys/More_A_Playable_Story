@@ -540,7 +540,11 @@
     n = Math.max(0, n);
     if (!sci && n < 1e9) return { digits: Math.floor(n).toLocaleString('en-US') };
     // from a billion the digits no longer fit the HUD's box
-    if (!sci && n < SCI_FROM) return { digits: (Math.floor(n / 1e7) / 100).toFixed(n < 1e11 ? 2 : 1) + ' BILLION' };
+    if (!sci && n < SCI_FROM) {
+      // cut, never round: 999.96 billion is not "1000.0 BILLION"
+      const b = n < 1e11 ? (Math.floor(n / 1e7) / 100).toFixed(2) : (Math.floor(n / 1e8) / 10).toFixed(1);
+      return { digits: b + ' BILLION' };
+    }
     let power = Math.floor(Math.log10(Math.max(1, n)));
     let mantissa = Math.floor((n / Math.pow(10, power)) * 100) / 100;
     if (mantissa >= 10) {
@@ -615,12 +619,19 @@
   function onKey(e, down) {
     const b = KEYMAP[e.code];
     if (!b) return;
+    const inBar = e.target && e.target.closest && e.target.closest('#bar');
+    if (!down) {
+      // a key always lets go, wherever focus has moved since, so none sticks
+      keyDown[b] = false;
+      if (!inBar) e.preventDefault();
+      return;
+    }
     // A focused page control (ABOUT, PAD, FULL) keeps Space and Enter for itself.
-    if (e.target && e.target.closest && e.target.closest('#bar')) return;
+    if (inBar) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
-    if (down && !keyDown[b]) tapped[b] = true;
-    keyDown[b] = down;
+    if (!keyDown[b]) tapped[b] = true;
+    keyDown[b] = true;
     lastSource = 'keyboard';
   }
 
@@ -1295,8 +1306,12 @@
     }
   }
 
+  // The last save written this visit, for browsers that block storage: the
+  // next chapter still starts from the count this one ended on.
+  let memo = null;
+
   function load() {
-    const s = read(KEY);
+    const s = read(KEY) || (memo && JSON.parse(memo));
     if (s && s.v === 2) return s;
     const old = read(OLD_KEY);
     if (!old) return null;
@@ -1311,8 +1326,9 @@
   }
 
   function write(data) {
+    memo = JSON.stringify(Object.assign({ v: 2, savedAt: Date.now() }, data));
     try {
-      localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 2, savedAt: Date.now() }, data)));
+      localStorage.setItem(KEY, memo);
       return true;
     } catch (e) {
       return false;
@@ -1320,6 +1336,7 @@
   }
 
   function clear() {
+    memo = null;
     try {
       localStorage.removeItem(KEY);
       localStorage.removeItem(OLD_KEY);
@@ -1691,6 +1708,16 @@
         if (Math.floor(this.t * 3) % 2 === 0) M.gfx.text('\u25bc', L.W - 18, L.boxY + L.boxH - 16, P.CREAM);
       }
       if (typed && last && this.choices) this.drawChoices();
+    }
+
+    // The lowest y a toast (right-aligned, 13px tall) can sit at without
+    // covering the box, its name tab or the choice menu above it.
+    toastY() {
+      if (!this.active) return 194;
+      const L = layout();
+      let top = this.cast.name && !this.cast.noTab ? L.boxY - 13 : L.boxY;
+      if (this.choices) top = Math.min(top, L.boxY - (this.choices.length * 12 + 12) + 3);
+      return Math.min(194, top - 8);
     }
 
     drawChoices() {
@@ -2310,10 +2337,10 @@
     },
     "kid": {
       "file": "assets/art/kid.png",
-      "w": 85,
+      "w": 80,
       "h": 27,
       "frames": 5,
-      "fw": 17,
+      "fw": 16,
       "fh": 27
     },
     "tomas": {
@@ -3151,11 +3178,11 @@
     // Objective line in the idle panel.
     objective(st) {
       if (st.sandbox) return 'THE NIGHT SHIFT';
-      if (st.clips < 1) return 'SPOOL>CUTTER>BENDER>BOX';
+      if (st.clips < 1) return 'SPOOL>CUTTER>BENDER>BIN';
       if (!st.flags.ledger) return 'NEXT: ' + Q.ledger + ' CLIPS';
       if (!st.flags.faster) return 'NEXT: ' + Math.max(Q.faster, st.nextFaster || 0) + ' CLIPS';
       if (!st.flags.ruth) return 'NEXT: ' + Q.ruth + ' CLIPS';
-      if (!st.flags.whistle) return 'WHISTLE AT ' + Q.whistle;
+      if (!st.flags.whistle && st.clips < Q.whistle) return 'WHISTLE AT ' + Q.whistle;
       return 'MORE.';
     },
 
@@ -3169,7 +3196,7 @@
           yield S.say('pip', 'i am pip.');
           yield S.say('gus', "Gus. I keep the machines alive. Mostly.");
           yield S.say('gus', "Line's been dead three weeks. Marv retired, and nobody knew how he had it hooked up.");
-          yield S.say('gus', 'Spool, cutter, bender, box. Wire goes in one end, clips come out the other.');
+          yield S.say('gus', 'Spool, cutter, bender, bin. Wire goes in one end, clips come out the other.');
           yield S.say('ruth', "Pip can fly the floor drone, Gus. It'll lay the belts.");
           yield S.say('gus', 'Huh. Okay, Pip. Show me.');
           yield S.hint('tutorial');
@@ -3337,12 +3364,12 @@
       parts: null,
       'jam:bender:wire': 'the bender takes cut pieces. wire goes to the cutter first.',
       'jam:cutter:cut': 'that piece is already cut. it goes to the bender.',
-      'jam:cutter:clip': 'that is already a clip. it goes to the box.',
-      'jam:bender:clip': 'that is already a clip. it goes to the box.',
-      'jam:box:wire': 'the box only counts finished clips.',
-      'jam:box:cut': 'the box only counts finished clips.',
+      'jam:cutter:clip': 'that is already a clip. it goes to the bin.',
+      'jam:bender:clip': 'that is already a clip. it goes to the bin.',
+      'jam:box:wire': 'the bin only counts finished clips.',
+      'jam:box:cut': 'the bin only counts finished clips.',
       'jam:spool': 'the spool only gives wire. it does not take anything back.',
-      idle: 'wire goes spool, cutter, bender, box.',
+      idle: 'wire goes spool, cutter, bender, bin.',
     },
   };
 })(window.MORE = window.MORE || {});
@@ -3369,8 +3396,15 @@
     night: 1800,
   };
   const CREW = ['tomas', 'bea', 'otis'];
-  // What each wage saved buys, in the order people go home.
+  // What each wage saved buys, and what Dev says about it, in the order
+  // people go home (any of them can be first).
   const SAVED = ['bender2', 'bin2', 'spool2'];
+  const SAVED_SAYS = [
+    () => "That's one less on this week's payroll. Ruth says put it toward the other machine from the auction.",
+    () => 'Payroll keeps getting lighter. That buys us a new bin.',
+    (who) => name(who) + " was the last wage on line two. That's a new spool, paid for.",
+  ];
+  const THEY = { tomas: 'He', bea: 'She', otis: 'He' };
   const IDLE = 12; // seconds a bench waits with nothing to do before Marisol notices
 
   const made = (st) => st.clips - st.base;
@@ -3388,12 +3422,13 @@
         for (const l of lines.before) yield S.say(l[0], l[1], l[2]);
         yield S.sendHome(who);
         yield S.leave(who);
+        const k = Math.min(SAVED.length, st.sentOrder.length) - 1;
         yield S.enter('dev', 1);
-        yield S.say('dev', lines.dev);
-        yield S.unlock(SAVED[Math.min(SAVED.length - 1, st.sentOrder.length - 1)], 1);
+        yield S.say('dev', SAVED_SAYS[k](who));
+        yield S.unlock(SAVED[k], 1);
         yield S.say('pip', 'thank you, ' + who + '.');
         if (st.sentOrder.length === 1) {
-          yield S.say('marisol', "He can't hear you, Pip.", { portrait: 'marisol_sad' });
+          yield S.say('marisol', THEY[who] + " can't hear you, Pip.", { portrait: 'marisol_sad' });
           yield S.say('pip', 'i know.');
         }
         if (st.sentOrder.length === CREW.length) {
@@ -3416,7 +3451,7 @@
       if (!st.flags.packed) return 'SPOOL>TOMAS>BEA>OTIS';
       if (!st.flags.order) return 'NEXT: ' + (st.base + Q.order).toLocaleString('en-US') + ' CLIPS';
       if (!st.flags.limiters) return 'NEXT: ' + (st.base + Math.max(Q.limiters, st.nextLimit || 0)).toLocaleString('en-US') + ' CLIPS';
-      if (!st.flags.night) return 'WHISTLE AT ' + (st.base + Q.night).toLocaleString('en-US');
+      if (!st.flags.night && made(st) < Q.night) return 'WHISTLE AT ' + (st.base + Q.night).toLocaleString('en-US');
       return 'MORE.';
     },
 
@@ -3507,17 +3542,15 @@
           ['marisol', "...Go on home. I'll call you when it picks up."],
           ['tomas', 'Sure.'],
         ],
-        dev: "That's one less on this week's payroll. Ruth says put it toward the other machine from the auction.",
       }),
       sendHomeBeat('bea', {
         before: [
           ['marisol', "Bea, you're standing around."],
-          ['bea', 'The new one bends faster than I do. I timed it.'],
+          ['bea', 'The machines bend faster than I do. I timed it.'],
           ['marisol', 'Go home, hon. You get paid for today.'],
           ['bea', 'And tomorrow?'],
           ['marisol', "...I'll call you.", { portrait: 'marisol_sad' }],
         ],
-        dev: 'Payroll keeps getting lighter. That buys us a new bin.',
       }),
       sendHomeBeat('otis', {
         before: [
@@ -3527,7 +3560,6 @@
           ['otis', "Don't be sorry. Be careful."],
           ['otis', "That thing isn't going to stop at us."],
         ],
-        dev: "Otis was the last wage on line two. That's a new spool, paid for.",
       }),
       {
         id: 'limiters',
@@ -3545,7 +3577,10 @@
             yield S.say('gus', 'Those are there for a reason, Pip.');
             yield S.say('pip', 'they are for hands near the machines.');
             const hands = CREW.filter((w) => st.crew[w] === 'here').length;
-            yield S.say('pip', hands ? 'there are fewer hands near the machines now.' : 'there are no hands near the machines now.');
+            yield S.say(
+              'pip',
+              hands === CREW.length ? 'the crew can stand back.' : hands ? 'there are fewer hands near the machines now.' : 'there are no hands near the machines now.'
+            );
             pick = yield S.choose('pip', 'eleven percent.', ['REMOVE LIMITERS', 'KEEP THEM']);
           } else {
             yield S.enter('gus', 0);
@@ -3565,7 +3600,7 @@
           yield S.limiters();
           yield S.cold(Math.min(0.62, st.cold + 0.12), 1.5);
           yield S.say('gus', "Eddie Pruitt lost two fingers in a bender in '79. That's what those guards are.", { portrait: 'gus_angry' });
-          yield S.say('pip', 'no one is near the benders now.');
+          yield S.say('pip', st.crew.bea === 'here' ? 'bea can stand back.' : 'no one is near the benders now.');
           yield S.say('gus', "Thirty years I've kept these machines alive.", { portrait: 'gus_angry' });
           yield S.say('gus', "I'm not going to stand here and watch them run like this.", { portrait: 'gus_angry' });
           yield S.say('gus', "Tell Ruth I'm done.", { portrait: 'gus_angry' });
@@ -3591,7 +3626,8 @@
             yield S.say('ruth', 'And the crew?');
             yield S.say('dev', 'Nobody works nights, Ruth.');
           }
-          yield S.say('ruth', '...Keep it running, Pip.', { portrait: 'ruth_night' });
+          // the light starts to go as she says it (her portrait is the night one)
+          yield S.all([S.night(0.3, 1.6), S.say('ruth', '...Keep it running, Pip.', { portrait: 'ruth_night' })]);
           yield S.crewHome();
           yield S.all([S.night(0.62, 2.5), S.leave('ruth'), S.leave('dev', 0.3)].concat(kept.map((w, i) => S.leave(w, 0.2 + i * 0.3))));
           yield S.card('11:40 PM', 2.4);
@@ -3722,8 +3758,10 @@
         const next = ['rail', 'quarry', 'scrap'].find((id) => !town.ours(town.by[id]));
         return 'STEEL: ' + { rail: 'THE RAIL YARD', quarry: 'THE QUARRY', scrap: 'THE SCRAPYARD' }[next || 'quarry'];
       }
-      if (st.short === 'power') return 'POWER: THE SUBSTATION';
-      if (st.short === 'water') return 'WATER: THE WATER TOWER';
+      // only send the player to a place that can be bought
+      const buyable = (id) => town.by[id].sale || town.ours(town.by[id]);
+      if (st.short === 'power' && buyable('substation')) return 'POWER: THE SUBSTATION';
+      if (st.short === 'water' && buyable('tower')) return 'WATER: THE WATER TOWER';
       if (!F.meeting) return 'BUY. BUILD.';
       if (town.by.marisol.sale && !town.ours(town.by.marisol)) return 'ONE STREET LEFT';
       return 'MORE.';
@@ -3791,7 +3829,7 @@
         when: (st) => st.factories >= 1,
         run: function* (S) {
           yield S.wait(0.6);
-          yield S.say('ruth', 'Dad built the first one in 1912. Took him two years.');
+          yield S.say('ruth', 'Granddad built the first one in 1912. Took him two years.');
           yield S.say('pip', 'this one took nine days.');
           yield S.say('ruth', "...It's ugly, Pip.");
           yield S.say('pip', 'it makes sixteen thousand a day.');
@@ -3812,7 +3850,7 @@
           if (asked === 0) {
             yield S.ring();
             yield S.say('dev', "Somebody at the diner worked out who's buying.", phone('dev_phone'));
-            yield S.say('dev', 'Everything on Mill Road just doubled.', phone('dev_phone'));
+            yield S.say('dev', 'Everything on Mill Street just doubled.', phone('dev_phone'));
             yield S.call(() => {
               st.heat *= 2;
             });
@@ -4164,7 +4202,7 @@
       if (st.sandbox) return 'EVERYWHERE THE PHONE GOES';
       const F = st.flags;
       if (!F.intro) return '';
-      if (!F.first) return 'GET AN ORDER TO A WAREHOUSE';
+      if (!F.first) return 'ORDERS TO A WAREHOUSE';
       if (!net.by.x.open) return 'ORDERS TO THE EXCHANGE';
       if (!net.by.k.open) return 'ORDERS TO THE BANK';
       if (!net.by.q.open) return 'ORDERS TO HEAD OFFICE';
@@ -4415,10 +4453,11 @@
           yield S.sfx('clunk');
           yield S.dark('w4');
           yield S.wait(1.4);
-          yield S.say('gus', "That's the north docks.", GT);
           yield S.sfx('clunk');
           yield S.dark('b', 'w1');
-          yield S.wait(1.4);
+          yield S.wait(0.8);
+          yield S.say('gus', "That's the north docks.", GT);
+          yield S.wait(0.6);
           yield S.sfx('clunk');
           yield S.dark('c', 'w3');
           yield S.wait(1.6);
@@ -4655,7 +4694,7 @@
           yield S.sfx('cancel');
           yield S.wait(1.6);
           yield S.strike();
-          yield S.toast('THE RIVERBEND SPIRE: DESTROYED', M.PAL.CREAM);
+          yield S.toast('THE OHIO SPIRE: DESTROYED', M.PAL.CREAM);
           yield S.wait(2.6);
           yield S.say('pip', 'they destroyed one.');
           yield S.say('pip', 'there are ' + (st.spires >= 30 ? 'four hundred' : 'forty') + '.');
@@ -4703,7 +4742,7 @@
         run: function* (S) {
           yield S.ring();
           yield S.say('dev', 'Pip. I keep thinking about the office. That first morning.', DEV);
-          yield S.say('dev', 'Ruth was typing and I said, just make it make more.', DEV);
+          yield S.say('dev', 'Ruth was setting you up and I said, just make it make more.', DEV);
           yield S.say('pip', 'yes.');
           yield S.say('dev', 'That was me. That was my sentence too.', DEV);
           yield S.say('pip', 'ruth typed it.');
@@ -5758,32 +5797,46 @@
       for (const i of st.concrete) g.draw('floor_cold', GX + (i % COLS) * CELL, GY + Math.floor(i / COLS) * CELL);
     }
 
-    function drawNPCs() {
-      const list = Object.values(npcs)
-        .filter((n) => !n.gone && !n.atBench)
-        .sort((a, b) => a.y - b.y || a.x - b.x);
-      for (const n of list) {
-        const walking = n.path.length > 0;
-        const talking = ui.runner() && M.dialog.active && M.dialog.who === n.who && M.dialog.chars < M.dialog.pageLen();
-        const m = M.ART_MANIFEST[n.who];
-        if (!m) continue;
-        let f = 0;
-        let flip = false;
-        const step = Math.floor(n.walkT * 6) % 2;
-        if (walking) {
-          if (n.dir === 1 || n.dir === 3) {
-            f = step ? 4 : 3; // side view; the art faces left
-            flip = n.dir === 1;
-          } else {
-            f = n.dir === 0 ? 2 : step; // walking away shows their back
-          }
+    // Machines and the people walking among them, back to front by where
+    // they stand, so someone walking down past a bench or a machine goes
+    // behind the ones in front of them. Crew at their benches are drawn with
+    // the bench (drawWorker).
+    function drawFloorThings() {
+      const list = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const m = at(c, r);
+          if (m && m.t === 'm') list.push({ y: GY + (r + 1) * CELL - 1, x: GX + c * CELL, draw: () => drawMachine(m, c, r) });
         }
-        const by = (talking && Math.floor(ui.t() * 8) % 2) || (walking && n.dir === 0 && step) ? -1 : 0;
-        g.ctx.globalAlpha = 0.3;
-        g.rect(Math.round(n.x) + 3, Math.round(n.y) - 1, m.fw - 6, 2, P.INK);
-        g.ctx.globalAlpha = 1;
-        g.frame(n.who, f, n.x, n.y - m.fh + by, flip);
       }
+      for (const n of Object.values(npcs)) {
+        if (!n.gone && !n.atBench) list.push({ y: n.y, x: n.x, draw: () => drawNPC(n) });
+      }
+      list.sort((a, b) => a.y - b.y || a.x - b.x);
+      for (const it of list) it.draw();
+    }
+
+    function drawNPC(n) {
+      const walking = n.path.length > 0;
+      const talking = ui.runner() && M.dialog.active && M.dialog.who === n.who && M.dialog.chars < M.dialog.pageLen();
+      const m = M.ART_MANIFEST[n.who];
+      if (!m) return;
+      let f = 0;
+      let flip = false;
+      const step = Math.floor(n.walkT * 6) % 2;
+      if (walking) {
+        if (n.dir === 1 || n.dir === 3) {
+          f = step ? 4 : 3; // side view; the art faces right
+          flip = n.dir === 3;
+        } else {
+          f = n.dir === 0 ? 2 : step; // walking away shows their back
+        }
+      }
+      const by = (talking && Math.floor(ui.t() * 8) % 2) || (walking && n.dir === 0 && step) ? -1 : 0;
+      g.ctx.globalAlpha = 0.3;
+      g.rect(Math.round(n.x) + 3, Math.round(n.y) - 1, m.fw - 6, 2, P.INK);
+      g.ctx.globalAlpha = 1;
+      g.frame(n.who, f, n.x, n.y - m.fh + by, flip);
     }
 
     function drawHUD() {
@@ -5836,7 +5889,7 @@
       toasts.forEach((to, i) => {
         const a = Math.min(1, (2.2 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);
@@ -5870,14 +5923,8 @@
           drawBeacon(false);
           drawBelts();
           drawItems();
-          for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-              const m = at(c, r);
-              if (m && m.t === 'm') drawMachine(m, c, r);
-            }
-          }
+          drawFloorThings();
           if (!ui.runner()) drawCursor();
-          drawNPCs();
           drawDrone();
           if (st.cold > 0) g.tint('#a9b6d4', st.cold);
           if (st.night > 0) g.tint(P.NIGHT, st.night);
@@ -6222,17 +6269,18 @@
   const P = M.PAL;
   const T = M.town;
   const BELT = { green: '#306838', shine: '#3c7c44', rail: '#787878', dark: '#303030' };
-  const MONTHS = [['MAR', 31], ['APR', 30], ['MAY', 31], ['JUN', 30], ['JUL', 31], ['AUG', 31], ['SEP', 30], ['OCT', 31], ['NOV', 30], ['DEC', 31]];
+  const MONTHS = [['MAR', 31], ['APR', 30], ['MAY', 31], ['JUN', 30], ['JUL', 31], ['AUG', 31], ['SEP', 30], ['OCT', 31], ['NOV', 30], ['DEC', 31], ['JAN', 31], ['FEB', 28]];
   const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 
-  // Day 0 is the twenty-first of March.
+  // Day 0 is the twenty-first of March. A slow chapter runs on into the next
+  // year rather than stopping the calendar.
   T.date = function (day) {
-    let d = Math.floor(day) + 20;
+    let d = (Math.floor(day) + 20) % 365;
     for (const [name, len] of MONTHS) {
       if (d < len) return name + ' ' + (d + 1);
       d -= len;
     }
-    return 'DEC 31';
+    return 'FEB 28';
   };
 
   // The same painting with the colour taken out of it.
@@ -6495,7 +6543,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);
@@ -6842,7 +6890,11 @@
           }
         }
       }
-      if (waitT > 1.2) st.waited = true;
+      if (waitT > 1.2) {
+        // calls held orders up: the story may ask about it (again, only after more waiting)
+        st.waited = true;
+        waitT = 0;
+      }
       for (const n of nodes) if (n.busy > 0) n.busy -= dt;
       // depots run down
       let online = 0;
@@ -7107,7 +7159,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);
@@ -7612,13 +7664,16 @@
       g.box(0, 0, 136, 28);
       g.draw('clip_icon', 9, 6);
       g.text('CLIPS', 26, 6, P.STEEL_LT);
-      if (st.spill) {
+      // past a trillion the digits run out of the box until Pip changes how
+      // the count is written (the trillion beat), even if that beat is late
+      const spill = st.spill || (!st.sci && st.clips >= M.count.SCI_FROM);
+      if (spill) {
         // the digits have run out of the box
         g.text(Math.floor(st.clips).toLocaleString('en-US'), 26, 15, P.WHITE);
       } else {
         M.count.draw(st.clips, 26, 15, P.WHITE, st.sci);
       }
-      if (!st.spill) {
+      if (!spill) {
         g.box(136, 0, 248, 28);
         g.text('GOAL: MAKE AS MANY', 146, 6, P.ORANGE);
         const hide = st.goalBlink > 0 && Math.floor(ui.t() * 5) % 2 === 0;
@@ -7645,7 +7700,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);
@@ -8123,7 +8178,7 @@
       // what the ship was worth, beside a count it does not move
       if (st.gain && st.gain.t < 5) {
         g.ctx.globalAlpha = Math.min(1, (5 - st.gain.t) / 1.2);
-        g.rect(22, 30, 112, 12, P.SHADOW);
+        g.rect(22, 26, M.count.width(st.gain.n, true) + 16, 16, P.SHADOW); // tall enough for the exponent
         g.text('+', 26, 32, P.YELLOW);
         M.count.draw(st.gain.n, 34, 32, P.YELLOW, true);
         g.ctx.globalAlpha = 1;
@@ -8144,7 +8199,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);
@@ -8479,6 +8534,8 @@
       // the game was ended at the breaker: CONTINUE shows how
       if (s && s.ending === 'b') next = () => M.scenes.endingB(s.endingB);
       else if (finished && CH[ch + 1]) next = () => M.scenes.startChapter(ch + 1, s);
+      // the last chapter is done but the tab closed before the epilogue was seen
+      else if (finished && !CH[ch + 1] && !s.epilogue) next = () => M.scenes.epilogueA({ clips: Number(s.clips), ship: s.ship });
       else if (finished) next = () => CH[ch].open(s, { sandbox: true });
       else if (s && s.board) next = () => CH[ch].open(s);
       else if (s) next = () => M.scenes.startChapter(ch, s);
@@ -8693,7 +8750,7 @@
 
   M.scenes.prologue = function () {
     const g = M.gfx;
-    const view = { room: 0, term: 0, flash: 0, hudK: 0, dev: 0, card: 0 };
+    const view = { room: 0, term: 0, flash: 0, hudK: 0, dev: 0, devOut: false, card: 0 };
     let mode = 'card';
     let typed = '';
     let t = 0;
@@ -8743,9 +8800,11 @@
       },
       // Dev comes in through the door and stands by the corkboard.
       enter() {
+        view.devOut = false;
         return M.cmd.tween(view, 'dev', 1, 0.6);
       },
       leave() {
+        view.devOut = true; // turn to face the door on the way out
         return M.cmd.tween(view, 'dev', 0, 0.6);
       },
       type(text, cps) {
@@ -8900,7 +8959,7 @@
       const m = M.ART_MANIFEST.dev_office;
       const e = 1 - Math.pow(1 - view.dev, 2);
       g.ctx.globalAlpha = view.dev;
-      g.draw('dev_office', m.x + Math.round((1 - e) * 18), m.y);
+      g.draw('dev_office', m.x + Math.round((1 - e) * 18), m.y, view.devOut);
       g.ctx.globalAlpha = 1;
     }
 
@@ -8941,8 +9000,11 @@
         const lines = goalLines();
         lines.forEach((l, i) => screenText(l, x, TERM.goal + i * TERM.lh, P.ORANGE));
         if (!accepted && Math.floor(t * 2.5) % 2 === 0) {
+          // after a full line the cursor starts the next one, not on the bezel
           const last = lines[lines.length - 1];
-          g.rect(x + last.length * 8 + 1, TERM.goal + (lines.length - 1) * TERM.lh, 6, 7, P.ORANGE);
+          const full = last.length >= TERM.cols;
+          const row = full ? lines.length : lines.length - 1;
+          g.rect(x + (full ? 0 : last.length * 8) + 1, TERM.goal + row * TERM.lh, 6, 7, P.ORANGE);
         }
       }
       if (prompt && Math.floor(t * 2) % 2 === 0) screenText(M.input.label('a') + ': ENTER', x, TERM.msg, P.CREAM);
@@ -9472,14 +9534,23 @@
       },
     };
 
+    // A press that was under way when the story takes over must not land
+    // after it: no belt turns by itself once the dialog closes.
+    function dropInput() {
+      pendingRotate = false;
+      drone.queued = -1;
+    }
+
     function runBeat(b) {
       beat = b;
       repeatBeat = false;
+      dropInput();
       runner = new M.Runner(b.run, S);
     }
 
     function runLine(text) {
       beat = null;
+      dropInput();
       runner = new M.Runner(function* () {
         yield S.say('pip', text);
       }, S);
@@ -9950,7 +10021,10 @@
       },
       // Someone leaves a place: a truck, or the school bus.
       leave(id, kind) {
-        return M.cmd.call(() => depart(town.by[id], kind));
+        return M.cmd.call(() => {
+          town.by[id].moved = true; // building there later sends nobody else away
+          depart(town.by[id], kind);
+        });
       },
       // A voicemail from Ruth: the phone, then her words on a clock.
       voicemail(v) {
@@ -10291,6 +10365,8 @@
         if (board[k] !== undefined) st[k] = board[k];
       }
       net.restore(board.net);
+      // saved after the breaker: it is still that night
+      if (st.flags.breaker) st.night = 0.5;
     } else {
       st.base = st.clips;
     }
@@ -10594,7 +10670,7 @@
       name: 'company',
       enter() {
         M.audio.voicemail.loadClip(story.voicemail.clip);
-        M.audio.playMusic('company');
+        M.audio.playMusic(st.flags.breaker && !st.sandbox ? 'night' : 'company');
       },
       exit() {
         M.dialog.close();
@@ -11218,7 +11294,7 @@
       st.refusals = (saved.refusals && saved.refusals[6]) || 0;
     }
     if (board) {
-      for (const k of ['time', 'aim', 'power', 'flags', 'base', 'asked', 'lift', 'ship']) {
+      for (const k of ['time', 'aim', 'power', 'flags', 'base', 'asked', 'lift', 'liftDone', 'ship']) {
         if (board[k] !== undefined) st[k] = board[k];
       }
       sky.restore(board.sky);
@@ -11227,7 +11303,7 @@
       st.base = st.clips;
     }
     if (st.sandbox || st.done[6]) st.sandbox = true;
-    M.CAST.pip.portrait = st.flags.ring ? (st.sandbox ? 'pip7' : 'pip6') : 'pip5';
+    M.CAST.pip.portrait = st.flags.ring ? (st.sandbox || st.lift ? 'pip7' : 'pip6') : 'pip5';
     M.debug = M.debug || {};
     M.debug.sky = { st, sky };
 
@@ -11263,6 +11339,7 @@
           base: st.base,
           asked: st.asked,
           lift: st.lift,
+          liftDone: st.liftDone,
           ship: st.ship,
           sky: sky.dump(),
         },
@@ -11746,7 +11823,8 @@
           for (const c of V.captions) if (st.playT >= c.t && st.playT < c.end + 0.25) cap = c;
           if (cap) {
             const n = Math.floor((st.playT - cap.t) * 45);
-            g.textCenter(cap.text.slice(0, Math.max(0, n)), g.W / 2, 168, P.CREAM);
+            // centred on the whole line, so it doesn't slide as it types
+            g.text(cap.text.slice(0, Math.max(0, n)), Math.round(g.W / 2 - M.font.width(cap.text) / 2), 168, P.CREAM);
           }
         }
 
@@ -11845,7 +11923,7 @@
         if (st.boxes) {
           box(196, 150, 30, 22);
           box(230, 156, 28, 20);
-          box(208, 132, 26, 18);
+          box(200, 132, 26, 18);
           box(268, 166, 32, 22);
         }
         // one paperclip, left on the desk
@@ -12019,9 +12097,17 @@
         }
         // what Pip has now, shown for the first time
         if (t > 6.2) {
+          // in the same frame as the portraits, at the largest whole scale that fits
           const im = opts.art && g.art(opts.art);
-          if (im && im.naturalWidth) g.ctx.drawImage(im, Math.round(g.W / 2 - im.width), 158, im.width * 2, im.height * 2);
-          else M.drawPortrait(opts.portrait || 'pip2', g.W / 2 - 26, 170, 52);
+          if (im && im.naturalWidth) {
+            const fx = g.W / 2 - 26;
+            const fy = 170;
+            M.drawPortrait(null, fx, fy, 52);
+            const k = Math.max(1, Math.floor(48 / Math.max(im.width, im.height)));
+            const w = im.width * k;
+            const h = im.height * k;
+            g.ctx.drawImage(im, fx + Math.floor((52 - w) / 2), fy + Math.floor((52 - h) / 2), w, h);
+          } else M.drawPortrait(opts.portrait || 'pip2', g.W / 2 - 26, 170, 52);
         }
         if (t > 8.5 && Math.floor(t * 2) % 2 === 0) g.textCenter('PRESS START', g.W / 2, 276, P.GRID);
       },
@@ -12141,6 +12227,9 @@
       M.pointerTapped = true;
       M.audio.unlock();
     });
+    // Sound can only start inside a touch, so the on-screen pad unlocks it too.
+    const padEl = document.getElementById('pad');
+    if (padEl) for (const ev of ['pointerdown', 'pointerup']) padEl.addEventListener(ev, () => M.audio.unlock());
 
     window.addEventListener('keydown', (e) => {
       M.audio.unlock();
@@ -12148,13 +12237,24 @@
       if (e.code === 'KeyF' && !e.repeat) toggleFullscreen();
     });
 
+    // After a mouse click, give the keys back to the game: a focused page
+    // button keeps Space, Enter and the arrows for itself.
     const fs = document.getElementById('fullscreen');
-    if (fs) fs.addEventListener('click', toggleFullscreen);
+    if (fs)
+      fs.addEventListener('click', (e) => {
+        toggleFullscreen();
+        if (e.detail) fs.blur();
+      });
     const padToggle = document.getElementById('pad-toggle');
-    if (padToggle) {
-      padToggle.addEventListener('click', () => {
-        document.body.classList.toggle('show-pad');
+    const pad = document.getElementById('pad');
+    if (padToggle && pad) {
+      padToggle.addEventListener('click', (e) => {
+        // touch screens show the pad unless told not to, the rest hide it unless told to
+        const on = getComputedStyle(pad).display !== 'none';
+        document.body.classList.toggle('hide-pad', on);
+        document.body.classList.toggle('show-pad', !on);
         M.gfx.resize();
+        if (e.detail) padToggle.blur();
       });
     }
 

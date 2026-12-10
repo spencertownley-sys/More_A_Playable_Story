@@ -439,14 +439,23 @@
       },
     };
 
+    // A press that was under way when the story takes over must not land
+    // after it: no belt turns by itself once the dialog closes.
+    function dropInput() {
+      pendingRotate = false;
+      drone.queued = -1;
+    }
+
     function runBeat(b) {
       beat = b;
       repeatBeat = false;
+      dropInput();
       runner = new M.Runner(b.run, S);
     }
 
     function runLine(text) {
       beat = null;
+      dropInput();
       runner = new M.Runner(function* () {
         yield S.say('pip', text);
       }, S);

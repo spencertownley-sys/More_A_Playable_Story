@@ -281,6 +281,8 @@
       // the game was ended at the breaker: CONTINUE shows how
       if (s && s.ending === 'b') next = () => M.scenes.endingB(s.endingB);
       else if (finished && CH[ch + 1]) next = () => M.scenes.startChapter(ch + 1, s);
+      // the last chapter is done but the tab closed before the epilogue was seen
+      else if (finished && !CH[ch + 1] && !s.epilogue) next = () => M.scenes.epilogueA({ clips: Number(s.clips), ship: s.ship });
       else if (finished) next = () => CH[ch].open(s, { sandbox: true });
       else if (s && s.board) next = () => CH[ch].open(s);
       else if (s) next = () => M.scenes.startChapter(ch, s);

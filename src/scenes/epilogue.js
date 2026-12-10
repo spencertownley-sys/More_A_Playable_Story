@@ -255,7 +255,8 @@
           for (const c of V.captions) if (st.playT >= c.t && st.playT < c.end + 0.25) cap = c;
           if (cap) {
             const n = Math.floor((st.playT - cap.t) * 45);
-            g.textCenter(cap.text.slice(0, Math.max(0, n)), g.W / 2, 168, P.CREAM);
+            // centred on the whole line, so it doesn't slide as it types
+            g.text(cap.text.slice(0, Math.max(0, n)), Math.round(g.W / 2 - M.font.width(cap.text) / 2), 168, P.CREAM);
           }
         }
 
@@ -354,7 +355,7 @@
         if (st.boxes) {
           box(196, 150, 30, 22);
           box(230, 156, 28, 20);
-          box(208, 132, 26, 18);
+          box(200, 132, 26, 18);
           box(268, 166, 32, 22);
         }
         // one paperclip, left on the desk

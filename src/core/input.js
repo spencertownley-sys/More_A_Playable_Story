@@ -30,12 +30,19 @@
   function onKey(e, down) {
     const b = KEYMAP[e.code];
     if (!b) return;
+    const inBar = e.target && e.target.closest && e.target.closest('#bar');
+    if (!down) {
+      // a key always lets go, wherever focus has moved since, so none sticks
+      keyDown[b] = false;
+      if (!inBar) e.preventDefault();
+      return;
+    }
     // A focused page control (ABOUT, PAD, FULL) keeps Space and Enter for itself.
-    if (e.target && e.target.closest && e.target.closest('#bar')) return;
+    if (inBar) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
-    if (down && !keyDown[b]) tapped[b] = true;
-    keyDown[b] = down;
+    if (!keyDown[b]) tapped[b] = true;
+    keyDown[b] = true;
     lastSource = 'keyboard';
   }
 
