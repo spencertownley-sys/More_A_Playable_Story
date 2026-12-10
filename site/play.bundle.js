@@ -4202,7 +4202,7 @@
       if (st.sandbox) return 'EVERYWHERE THE PHONE GOES';
       const F = st.flags;
       if (!F.intro) return '';
-      if (!F.first) return 'ORDERS TO A WAREHOUSE';
+      if (!F.first) return 'ORDERS TO WAREHOUSES 1-4';
       if (!net.by.x.open) return 'ORDERS TO THE EXCHANGE';
       if (!net.by.k.open) return 'ORDERS TO THE BANK';
       if (!net.by.q.open) return 'ORDERS TO HEAD OFFICE';
@@ -4237,11 +4237,13 @@
           yield S.wait(0.4);
           yield S.say('pip', 'orders go out from my server. a relay sends them one way, or each way in turn.');
           yield S.say('pip', 'a warehouse runs while orders reach it.');
+          yield S.say('pip', 'the relays send everything south. warehouses 1 to 4 are north.');
         },
       },
       {
         id: 'first',
-        when: (st) => st.best >= 1,
+        // the player has set the trunk and the north docks: orders reach Warehouse 1
+        when: (st, net) => net.by.w1.ever,
         run: function* (S) {
           const st = S.state;
           yield S.wait(1.6);
@@ -6730,7 +6732,6 @@
       by[t.to].into = tr;
       return tr;
     });
-    // relays with more than one way out start by sending everything the first way
     const calls = [];
     const net = { nodes, by, traces, calls };
     let emitT = 0;
@@ -6953,7 +6954,12 @@
       return tr.pts[0];
     }
 
-    by.a.mode = 0;
+    // The tutorial: the trunk starts on the south docks and the north docks on
+    // Warehouse 2, so orders only reach Warehouse 1 once the player has set
+    // both switches. Every other relay starts on its first way out.
+    const exitTo = (n, id) => n.exits.findIndex((tr) => tr.to === id);
+    by.a.mode = exitTo(by.a, 'c');
+    by.b.mode = exitTo(by.b, 'w2');
     return Object.assign(net, { awake, isSwitch, modeName, turn, opened, update, darken, dump, restore, at });
   };
 
@@ -10751,7 +10757,7 @@
     const view = T.createView({ st, town, story: M.STORY.ch3, ui: { t: () => t } });
 
     const lines = [
-      { at: 22.5, y: 60, text: 'MORE', color: P.CREAM, scale: 2 },
+      { at: 22.5, y: 60, text: 'MORE.', color: P.CREAM, scale: 2 },
       { at: 24.5, y: 100, text: 'CLIPS MADE', color: P.STEEL_DK },
       { at: 24.5, y: 112, text: clips.toLocaleString('en-US'), color: P.WHITE },
       { at: 27.0, y: 140, text: 'THE COUNT STOPPED ON ' + (opts.date || 'OCT 31'), color: P.STEEL_DK },

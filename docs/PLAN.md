@@ -1,8 +1,9 @@
 # MORE. — Build Plan
 
-This is the plan for getting from the game as it is today (cold open,
-prologue, Chapter 1) to the finished game. Story, cast and art direction stay
-in [`STORY.md`](STORY.md). This file tracks the work.
+The game is finished and live at makemorepaperclips.com: the cold open, the
+prologue, all six chapters, both endings and the credits. What is left is the
+balance pass from a real playthrough, then the launch (M7 below). Story, cast
+and art direction stay in [`STORY.md`](STORY.md). This file tracks the work.
 
 Each milestone below has a GitHub issue. A milestone ships on its own, and the
 live site is updated at the end of each one.
@@ -15,15 +16,17 @@ live site is updated at the end of each one.
 | 0 | The Sentence | live |
 | 1 | The Line | live, about 10 minutes |
 | 2 | The Floor | live, about 15 minutes |
-| 3 | The Town | built, about 15 minutes |
-| 4 | The Company | built, about 15 minutes, with the branch into the second ending |
-| 5 | The World | built, about 12 minutes |
-| 6 | The Sky | built, about 10 minutes |
-| end | Both epilogues and the credits | built |
+| 3 | The Town | live, about 15 minutes |
+| 4 | The Company | live, about 15 minutes, with the branch into the second ending |
+| 5 | The World | live, about 12 minutes |
+| 6 | The Sky | live, about 10 minutes |
+| end | Both epilogues and the credits | live |
 
-Chapter 2 was merged on 27 November 2026. Before that the live game stopped
-after Chapter 1's night scene. It now ends on Chapter 2's end card, which says
-Chapter 3 is coming.
+The whole game, about 90 minutes, has been live since 1 December 2026, when
+the endings (pull request 19) and the landing page for the finished game
+(pull request 20) were merged. The single-file build is published as a GitHub
+release. A review pass on 10 December 2026 fixed characters walking backwards
+and about thirty other small errors (pull request 21).
 
 ## Decisions this plan is built on
 
@@ -52,7 +55,7 @@ Chapter 3 is coming.
 
 ## What these decisions change in the story bible
 
-These need writing into `STORY.md` as part of the milestone that builds them.
+All of these are now written into `STORY.md`.
 
 - **Pillar 2 changes.** The bible says the story never punishes a no and the
   goal simply asks again. That stays true inside each chapter. Across the
@@ -68,7 +71,9 @@ These need writing into `STORY.md` as part of the milestone that builds them.
 
 ## Chapter designs
 
-The mechanic, board and beats for each chapter below are proposals. Each
+These were the proposals the chapters started from; `STORY.md` has each
+chapter as it was built, beat by beat, and where the two differ the bible is
+right. Each
 chapter milestone starts by turning its outline into a full beat table (trigger
 and lines for every beat, as Chapters 1 and 2 have) for sign-off before any art
 or code.
@@ -220,19 +225,29 @@ playthrough.
 
 M0 to M6 are done: all six chapters, both epilogues and the credits are live.
 
-1. A full playthrough balance pass for the two hour game.
-2. Landing page rewritten for a finished game: length, content note, all six
-   chapters playable.
-3. Final single-file build.
+1. In progress: a full playthrough balance pass. The owner and a few
+   playtesters play the whole game and log bugs, slow or confusing stretches
+   and anything they dislike in the playtest feedback dashboard; the fixes
+   follow from those notes.
+2. Done: landing page rewritten for a finished game (pull request 20).
+3. Done: single-file build, published as release v1.0 and refreshed after
+   each round of fixes.
+4. Done: a review pass over every chapter (pull request 21), and the Chapter 4
+   tutorial now waits for the player to set both switches.
+5. Next: launch. The launch plan (where the links go, what to say, the order
+   of announcements, a press kit page) is kept outside the repository.
+
+Done when: the balance pass is in and the launch announcements have gone out.
 
 ## Needed from the owner
 
 | What | Needed by |
 |---|---|
-| A listen to Ruth's generated lines for each chapter | M2 to M5 |
-| Sign-off on each chapter's beat table | start of M2, M3, M4, M5 |
-| Sign-off on the Ending B design and the refusal threshold | M3 |
-| New wording for the landing page content note | M2 |
+| Playtest notes from a full playthrough, in the feedback dashboard | M7 balance pass |
+| A go-ahead for the launch announcements | M7 launch |
+
+Everything the earlier milestones needed (Ruth's lines, the beat tables, the
+Ending B design, the content note) was signed off as each one shipped.
 
 ## Budget
 
