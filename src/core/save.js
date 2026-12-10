@@ -49,8 +49,12 @@
     }
   }
 
+  // The last save written this visit, for browsers that block storage: the
+  // next chapter still starts from the count this one ended on.
+  let memo = null;
+
   function load() {
-    const s = read(KEY);
+    const s = read(KEY) || (memo && JSON.parse(memo));
     if (s && s.v === 2) return s;
     const old = read(OLD_KEY);
     if (!old) return null;
@@ -65,8 +69,9 @@
   }
 
   function write(data) {
+    memo = JSON.stringify(Object.assign({ v: 2, savedAt: Date.now() }, data));
     try {
-      localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 2, savedAt: Date.now() }, data)));
+      localStorage.setItem(KEY, memo);
       return true;
     } catch (e) {
       return false;
@@ -74,6 +79,7 @@
   }
 
   function clear() {
+    memo = null;
     try {
       localStorage.removeItem(KEY);
       localStorage.removeItem(OLD_KEY);

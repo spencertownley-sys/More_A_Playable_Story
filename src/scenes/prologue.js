@@ -27,7 +27,7 @@
 
   M.scenes.prologue = function () {
     const g = M.gfx;
-    const view = { room: 0, term: 0, flash: 0, hudK: 0, dev: 0, card: 0 };
+    const view = { room: 0, term: 0, flash: 0, hudK: 0, dev: 0, devOut: false, card: 0 };
     let mode = 'card';
     let typed = '';
     let t = 0;
@@ -77,9 +77,11 @@
       },
       // Dev comes in through the door and stands by the corkboard.
       enter() {
+        view.devOut = false;
         return M.cmd.tween(view, 'dev', 1, 0.6);
       },
       leave() {
+        view.devOut = true; // turn to face the door on the way out
         return M.cmd.tween(view, 'dev', 0, 0.6);
       },
       type(text, cps) {
@@ -234,7 +236,7 @@
       const m = M.ART_MANIFEST.dev_office;
       const e = 1 - Math.pow(1 - view.dev, 2);
       g.ctx.globalAlpha = view.dev;
-      g.draw('dev_office', m.x + Math.round((1 - e) * 18), m.y);
+      g.draw('dev_office', m.x + Math.round((1 - e) * 18), m.y, view.devOut);
       g.ctx.globalAlpha = 1;
     }
 
@@ -275,8 +277,11 @@
         const lines = goalLines();
         lines.forEach((l, i) => screenText(l, x, TERM.goal + i * TERM.lh, P.ORANGE));
         if (!accepted && Math.floor(t * 2.5) % 2 === 0) {
+          // after a full line the cursor starts the next one, not on the bezel
           const last = lines[lines.length - 1];
-          g.rect(x + last.length * 8 + 1, TERM.goal + (lines.length - 1) * TERM.lh, 6, 7, P.ORANGE);
+          const full = last.length >= TERM.cols;
+          const row = full ? lines.length : lines.length - 1;
+          g.rect(x + (full ? 0 : last.length * 8) + 1, TERM.goal + row * TERM.lh, 6, 7, P.ORANGE);
         }
       }
       if (prompt && Math.floor(t * 2) % 2 === 0) screenText(M.input.label('a') + ': ENTER', x, TERM.msg, P.CREAM);

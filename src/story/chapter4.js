@@ -41,7 +41,7 @@
       if (st.sandbox) return 'EVERYWHERE THE PHONE GOES';
       const F = st.flags;
       if (!F.intro) return '';
-      if (!F.first) return 'GET AN ORDER TO A WAREHOUSE';
+      if (!F.first) return 'ORDERS TO A WAREHOUSE';
       if (!net.by.x.open) return 'ORDERS TO THE EXCHANGE';
       if (!net.by.k.open) return 'ORDERS TO THE BANK';
       if (!net.by.q.open) return 'ORDERS TO HEAD OFFICE';
@@ -292,10 +292,11 @@
           yield S.sfx('clunk');
           yield S.dark('w4');
           yield S.wait(1.4);
-          yield S.say('gus', "That's the north docks.", GT);
           yield S.sfx('clunk');
           yield S.dark('b', 'w1');
-          yield S.wait(1.4);
+          yield S.wait(0.8);
+          yield S.say('gus', "That's the north docks.", GT);
+          yield S.wait(0.6);
           yield S.sfx('clunk');
           yield S.dark('c', 'w3');
           yield S.wait(1.6);

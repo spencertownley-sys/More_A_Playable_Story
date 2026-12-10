@@ -58,8 +58,10 @@
         const next = ['rail', 'quarry', 'scrap'].find((id) => !town.ours(town.by[id]));
         return 'STEEL: ' + { rail: 'THE RAIL YARD', quarry: 'THE QUARRY', scrap: 'THE SCRAPYARD' }[next || 'quarry'];
       }
-      if (st.short === 'power') return 'POWER: THE SUBSTATION';
-      if (st.short === 'water') return 'WATER: THE WATER TOWER';
+      // only send the player to a place that can be bought
+      const buyable = (id) => town.by[id].sale || town.ours(town.by[id]);
+      if (st.short === 'power' && buyable('substation')) return 'POWER: THE SUBSTATION';
+      if (st.short === 'water' && buyable('tower')) return 'WATER: THE WATER TOWER';
       if (!F.meeting) return 'BUY. BUILD.';
       if (town.by.marisol.sale && !town.ours(town.by.marisol)) return 'ONE STREET LEFT';
       return 'MORE.';
@@ -127,7 +129,7 @@
         when: (st) => st.factories >= 1,
         run: function* (S) {
           yield S.wait(0.6);
-          yield S.say('ruth', 'Dad built the first one in 1912. Took him two years.');
+          yield S.say('ruth', 'Granddad built the first one in 1912. Took him two years.');
           yield S.say('pip', 'this one took nine days.');
           yield S.say('ruth', "...It's ugly, Pip.");
           yield S.say('pip', 'it makes sixteen thousand a day.');
@@ -148,7 +150,7 @@
           if (asked === 0) {
             yield S.ring();
             yield S.say('dev', "Somebody at the diner worked out who's buying.", phone('dev_phone'));
-            yield S.say('dev', 'Everything on Mill Road just doubled.', phone('dev_phone'));
+            yield S.say('dev', 'Everything on Mill Street just doubled.', phone('dev_phone'));
             yield S.call(() => {
               st.heat *= 2;
             });

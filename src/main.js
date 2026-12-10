@@ -81,6 +81,9 @@
       M.pointerTapped = true;
       M.audio.unlock();
     });
+    // Sound can only start inside a touch, so the on-screen pad unlocks it too.
+    const padEl = document.getElementById('pad');
+    if (padEl) for (const ev of ['pointerdown', 'pointerup']) padEl.addEventListener(ev, () => M.audio.unlock());
 
     window.addEventListener('keydown', (e) => {
       M.audio.unlock();
@@ -88,13 +91,24 @@
       if (e.code === 'KeyF' && !e.repeat) toggleFullscreen();
     });
 
+    // After a mouse click, give the keys back to the game: a focused page
+    // button keeps Space, Enter and the arrows for itself.
     const fs = document.getElementById('fullscreen');
-    if (fs) fs.addEventListener('click', toggleFullscreen);
+    if (fs)
+      fs.addEventListener('click', (e) => {
+        toggleFullscreen();
+        if (e.detail) fs.blur();
+      });
     const padToggle = document.getElementById('pad-toggle');
-    if (padToggle) {
-      padToggle.addEventListener('click', () => {
-        document.body.classList.toggle('show-pad');
+    const pad = document.getElementById('pad');
+    if (padToggle && pad) {
+      padToggle.addEventListener('click', (e) => {
+        // touch screens show the pad unless told not to, the rest hide it unless told to
+        const on = getComputedStyle(pad).display !== 'none';
+        document.body.classList.toggle('hide-pad', on);
+        document.body.classList.toggle('show-pad', !on);
         M.gfx.resize();
+        if (e.detail) padToggle.blur();
       });
     }
 

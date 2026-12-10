@@ -209,6 +209,16 @@
       if (typed && last && this.choices) this.drawChoices();
     }
 
+    // The lowest y a toast (right-aligned, 13px tall) can sit at without
+    // covering the box, its name tab or the choice menu above it.
+    toastY() {
+      if (!this.active) return 194;
+      const L = layout();
+      let top = this.cast.name && !this.cast.noTab ? L.boxY - 13 : L.boxY;
+      if (this.choices) top = Math.min(top, L.boxY - (this.choices.length * 12 + 12) + 3);
+      return Math.min(194, top - 8);
+    }
+
     drawChoices() {
       const P = M.PAL;
       const n = this.choices.length;

@@ -239,13 +239,16 @@
       g.box(0, 0, 136, 28);
       g.draw('clip_icon', 9, 6);
       g.text('CLIPS', 26, 6, P.STEEL_LT);
-      if (st.spill) {
+      // past a trillion the digits run out of the box until Pip changes how
+      // the count is written (the trillion beat), even if that beat is late
+      const spill = st.spill || (!st.sci && st.clips >= M.count.SCI_FROM);
+      if (spill) {
         // the digits have run out of the box
         g.text(Math.floor(st.clips).toLocaleString('en-US'), 26, 15, P.WHITE);
       } else {
         M.count.draw(st.clips, 26, 15, P.WHITE, st.sci);
       }
-      if (!st.spill) {
+      if (!spill) {
         g.box(136, 0, 248, 28);
         g.text('GOAL: MAKE AS MANY', 146, 6, P.ORANGE);
         const hide = st.goalBlink > 0 && Math.floor(ui.t() * 5) % 2 === 0;
@@ -272,7 +275,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);

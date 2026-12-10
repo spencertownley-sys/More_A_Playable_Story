@@ -27,11 +27,11 @@
     // Objective line in the idle panel.
     objective(st) {
       if (st.sandbox) return 'THE NIGHT SHIFT';
-      if (st.clips < 1) return 'SPOOL>CUTTER>BENDER>BOX';
+      if (st.clips < 1) return 'SPOOL>CUTTER>BENDER>BIN';
       if (!st.flags.ledger) return 'NEXT: ' + Q.ledger + ' CLIPS';
       if (!st.flags.faster) return 'NEXT: ' + Math.max(Q.faster, st.nextFaster || 0) + ' CLIPS';
       if (!st.flags.ruth) return 'NEXT: ' + Q.ruth + ' CLIPS';
-      if (!st.flags.whistle) return 'WHISTLE AT ' + Q.whistle;
+      if (!st.flags.whistle && st.clips < Q.whistle) return 'WHISTLE AT ' + Q.whistle;
       return 'MORE.';
     },
 
@@ -45,7 +45,7 @@
           yield S.say('pip', 'i am pip.');
           yield S.say('gus', "Gus. I keep the machines alive. Mostly.");
           yield S.say('gus', "Line's been dead three weeks. Marv retired, and nobody knew how he had it hooked up.");
-          yield S.say('gus', 'Spool, cutter, bender, box. Wire goes in one end, clips come out the other.');
+          yield S.say('gus', 'Spool, cutter, bender, bin. Wire goes in one end, clips come out the other.');
           yield S.say('ruth', "Pip can fly the floor drone, Gus. It'll lay the belts.");
           yield S.say('gus', 'Huh. Okay, Pip. Show me.');
           yield S.hint('tutorial');
@@ -213,12 +213,12 @@
       parts: null,
       'jam:bender:wire': 'the bender takes cut pieces. wire goes to the cutter first.',
       'jam:cutter:cut': 'that piece is already cut. it goes to the bender.',
-      'jam:cutter:clip': 'that is already a clip. it goes to the box.',
-      'jam:bender:clip': 'that is already a clip. it goes to the box.',
-      'jam:box:wire': 'the box only counts finished clips.',
-      'jam:box:cut': 'the box only counts finished clips.',
+      'jam:cutter:clip': 'that is already a clip. it goes to the bin.',
+      'jam:bender:clip': 'that is already a clip. it goes to the bin.',
+      'jam:box:wire': 'the bin only counts finished clips.',
+      'jam:box:cut': 'the bin only counts finished clips.',
       'jam:spool': 'the spool only gives wire. it does not take anything back.',
-      idle: 'wire goes spool, cutter, bender, box.',
+      idle: 'wire goes spool, cutter, bender, bin.',
     },
   };
 })(window.MORE = window.MORE || {});

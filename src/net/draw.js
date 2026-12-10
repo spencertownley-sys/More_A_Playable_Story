@@ -184,7 +184,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);

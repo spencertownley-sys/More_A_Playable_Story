@@ -397,32 +397,46 @@
       for (const i of st.concrete) g.draw('floor_cold', GX + (i % COLS) * CELL, GY + Math.floor(i / COLS) * CELL);
     }
 
-    function drawNPCs() {
-      const list = Object.values(npcs)
-        .filter((n) => !n.gone && !n.atBench)
-        .sort((a, b) => a.y - b.y || a.x - b.x);
-      for (const n of list) {
-        const walking = n.path.length > 0;
-        const talking = ui.runner() && M.dialog.active && M.dialog.who === n.who && M.dialog.chars < M.dialog.pageLen();
-        const m = M.ART_MANIFEST[n.who];
-        if (!m) continue;
-        let f = 0;
-        let flip = false;
-        const step = Math.floor(n.walkT * 6) % 2;
-        if (walking) {
-          if (n.dir === 1 || n.dir === 3) {
-            f = step ? 4 : 3; // side view; the art faces left
-            flip = n.dir === 1;
-          } else {
-            f = n.dir === 0 ? 2 : step; // walking away shows their back
-          }
+    // Machines and the people walking among them, back to front by where
+    // they stand, so someone walking down past a bench or a machine goes
+    // behind the ones in front of them. Crew at their benches are drawn with
+    // the bench (drawWorker).
+    function drawFloorThings() {
+      const list = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const m = at(c, r);
+          if (m && m.t === 'm') list.push({ y: GY + (r + 1) * CELL - 1, x: GX + c * CELL, draw: () => drawMachine(m, c, r) });
         }
-        const by = (talking && Math.floor(ui.t() * 8) % 2) || (walking && n.dir === 0 && step) ? -1 : 0;
-        g.ctx.globalAlpha = 0.3;
-        g.rect(Math.round(n.x) + 3, Math.round(n.y) - 1, m.fw - 6, 2, P.INK);
-        g.ctx.globalAlpha = 1;
-        g.frame(n.who, f, n.x, n.y - m.fh + by, flip);
       }
+      for (const n of Object.values(npcs)) {
+        if (!n.gone && !n.atBench) list.push({ y: n.y, x: n.x, draw: () => drawNPC(n) });
+      }
+      list.sort((a, b) => a.y - b.y || a.x - b.x);
+      for (const it of list) it.draw();
+    }
+
+    function drawNPC(n) {
+      const walking = n.path.length > 0;
+      const talking = ui.runner() && M.dialog.active && M.dialog.who === n.who && M.dialog.chars < M.dialog.pageLen();
+      const m = M.ART_MANIFEST[n.who];
+      if (!m) return;
+      let f = 0;
+      let flip = false;
+      const step = Math.floor(n.walkT * 6) % 2;
+      if (walking) {
+        if (n.dir === 1 || n.dir === 3) {
+          f = step ? 4 : 3; // side view; the art faces right
+          flip = n.dir === 3;
+        } else {
+          f = n.dir === 0 ? 2 : step; // walking away shows their back
+        }
+      }
+      const by = (talking && Math.floor(ui.t() * 8) % 2) || (walking && n.dir === 0 && step) ? -1 : 0;
+      g.ctx.globalAlpha = 0.3;
+      g.rect(Math.round(n.x) + 3, Math.round(n.y) - 1, m.fw - 6, 2, P.INK);
+      g.ctx.globalAlpha = 1;
+      g.frame(n.who, f, n.x, n.y - m.fh + by, flip);
     }
 
     function drawHUD() {
@@ -475,7 +489,7 @@
       toasts.forEach((to, i) => {
         const a = Math.min(1, (2.2 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);
@@ -509,14 +523,8 @@
           drawBeacon(false);
           drawBelts();
           drawItems();
-          for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-              const m = at(c, r);
-              if (m && m.t === 'm') drawMachine(m, c, r);
-            }
-          }
+          drawFloorThings();
           if (!ui.runner()) drawCursor();
-          drawNPCs();
           drawDrone();
           if (st.cold > 0) g.tint('#a9b6d4', st.cold);
           if (st.night > 0) g.tint(P.NIGHT, st.night);

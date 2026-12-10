@@ -76,7 +76,7 @@
       st.refusals = (saved.refusals && saved.refusals[6]) || 0;
     }
     if (board) {
-      for (const k of ['time', 'aim', 'power', 'flags', 'base', 'asked', 'lift', 'ship']) {
+      for (const k of ['time', 'aim', 'power', 'flags', 'base', 'asked', 'lift', 'liftDone', 'ship']) {
         if (board[k] !== undefined) st[k] = board[k];
       }
       sky.restore(board.sky);
@@ -85,7 +85,7 @@
       st.base = st.clips;
     }
     if (st.sandbox || st.done[6]) st.sandbox = true;
-    M.CAST.pip.portrait = st.flags.ring ? (st.sandbox ? 'pip7' : 'pip6') : 'pip5';
+    M.CAST.pip.portrait = st.flags.ring ? (st.sandbox || st.lift ? 'pip7' : 'pip6') : 'pip5';
     M.debug = M.debug || {};
     M.debug.sky = { st, sky };
 
@@ -121,6 +121,7 @@
           base: st.base,
           asked: st.asked,
           lift: st.lift,
+          liftDone: st.liftDone,
           ship: st.ship,
           sky: sky.dump(),
         },

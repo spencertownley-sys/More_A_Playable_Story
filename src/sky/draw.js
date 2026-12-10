@@ -225,7 +225,7 @@
       // what the ship was worth, beside a count it does not move
       if (st.gain && st.gain.t < 5) {
         g.ctx.globalAlpha = Math.min(1, (5 - st.gain.t) / 1.2);
-        g.rect(22, 30, 112, 12, P.SHADOW);
+        g.rect(22, 26, M.count.width(st.gain.n, true) + 16, 16, P.SHADOW); // tall enough for the exponent
         g.text('+', 26, 32, P.YELLOW);
         M.count.draw(st.gain.n, 34, 32, P.YELLOW, true);
         g.ctx.globalAlpha = 1;
@@ -246,7 +246,7 @@
       ui.toasts().forEach((to, i) => {
         const a = Math.min(1, (2.6 - to.t) / 0.4);
         g.ctx.globalAlpha = Math.max(0, a);
-        const y = 194 - Math.min(3, to.t * 12) - i * 12;
+        const y = M.dialog.toastY() - Math.min(3, to.t * 12) - i * 12;
         const w = to.text.length * 8 + 10;
         g.rect(g.W - 6 - w, y - 3, w, 13, P.SHADOW);
         g.textRight(to.text, g.W - 11, y, to.color);

@@ -62,9 +62,17 @@
         }
         // what Pip has now, shown for the first time
         if (t > 6.2) {
+          // in the same frame as the portraits, at the largest whole scale that fits
           const im = opts.art && g.art(opts.art);
-          if (im && im.naturalWidth) g.ctx.drawImage(im, Math.round(g.W / 2 - im.width), 158, im.width * 2, im.height * 2);
-          else M.drawPortrait(opts.portrait || 'pip2', g.W / 2 - 26, 170, 52);
+          if (im && im.naturalWidth) {
+            const fx = g.W / 2 - 26;
+            const fy = 170;
+            M.drawPortrait(null, fx, fy, 52);
+            const k = Math.max(1, Math.floor(48 / Math.max(im.width, im.height)));
+            const w = im.width * k;
+            const h = im.height * k;
+            g.ctx.drawImage(im, fx + Math.floor((52 - w) / 2), fy + Math.floor((52 - h) / 2), w, h);
+          } else M.drawPortrait(opts.portrait || 'pip2', g.W / 2 - 26, 170, 52);
         }
         if (t > 8.5 && Math.floor(t * 2) % 2 === 0) g.textCenter('PRESS START', g.W / 2, 276, P.GRID);
       },

@@ -935,7 +935,7 @@ async function play(browser, base, name, run, allHashes) {
       fs.writeFileSync(path.join(process.env.SHOTS, name + '-' + step.shot + '.png'), Buffer.from(png.split(',')[1], 'base64'));
     }
     const verdict = step.expect ? step.expect(r) : true;
-    console.log('  ' + (verdict === true ? 'ok  ' : 'FAIL') + ' ' + step.name + (r.minutes ? ' (' + r.minutes + ' min of play, day ' + r.day + ')' : '') + (verdict === true ? '' : ': ' + verdict));
+    console.log('  ' + (verdict === true ? 'ok  ' : 'FAIL') + ' ' + step.name + (r.minutes ? ' (' + r.minutes + ' min of play' + (r.day !== undefined ? ', day ' + r.day : '') + ')' : '') + (verdict === true ? '' : ': ' + verdict));
     if (verdict !== true) {
       failures.push(step.name + ': ' + verdict);
       break;
@@ -949,7 +949,8 @@ async function play(browser, base, name, run, allHashes) {
 (async () => {
   const args = process.argv.slice(2);
   if (args.includes('--list')) {
-    for (const k in RUNS) console.log(k.padEnd(14) + RUNS[k].about);
+    const w = Math.max(...Object.keys(RUNS).map((k) => k.length)) + 2;
+    for (const k in RUNS) console.log(k.padEnd(w) + RUNS[k].about);
     return;
   }
   const names = args.length ? args : Object.keys(RUNS);

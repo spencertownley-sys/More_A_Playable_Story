@@ -84,6 +84,8 @@
         if (board[k] !== undefined) st[k] = board[k];
       }
       net.restore(board.net);
+      // saved after the breaker: it is still that night
+      if (st.flags.breaker) st.night = 0.5;
     } else {
       st.base = st.clips;
     }
@@ -387,7 +389,7 @@
       name: 'company',
       enter() {
         M.audio.voicemail.loadClip(story.voicemail.clip);
-        M.audio.playMusic('company');
+        M.audio.playMusic(st.flags.breaker && !st.sandbox ? 'night' : 'company');
       },
       exit() {
         M.dialog.close();
