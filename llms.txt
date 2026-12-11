@@ -9,9 +9,11 @@ The whole story is playable, from the prologue to the credits: six chapters, eac
 - [Play MORE. in your browser](https://makemorepaperclips.com/play.html): keyboard (arrow keys to move, Z or Space to confirm) or the on-screen pad on touch screens
 - [About the game](https://makemorepaperclips.com/): overview, chapters, screenshots and privacy notes
 - [Download the single-file offline version](https://github.com/spencertownley-sys/More_A_Playable_Story/releases/latest/download/more.html)
+- [Playtest](https://makemorepaperclips.com/playtest/): how to playtest the game and send notes
+- [Press kit](https://makemorepaperclips.com/press/): factsheet, descriptions, screenshots, art and contact
 
 ## Project
 
 - [Source code on GitHub](https://github.com/spencertownley-sys/More_A_Playable_Story)
-- [Contact and bug reports](https://github.com/spencertownley-sys/More_A_Playable_Story/issues)
+- Contact: hello@makemorepaperclips.com; bug reports also on [GitHub issues](https://github.com/spencertownley-sys/More_A_Playable_Story/issues)
 - Inspired by Nick Bostrom's paperclip maximizer and by Universal Paperclips by Frank Lantz (https://www.decisionproblem.com/paperclips/)

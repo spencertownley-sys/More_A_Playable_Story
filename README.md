@@ -54,6 +54,7 @@ CHAPTERS on the title menu starts any unlocked chapter over.
 
 ```
 index.html            the landing page (makemorepaperclips.com)
+press/, playtest/     the press kit and the playtest page
 play.html             the game: page shell and touch pad; loads site/play.bundle.js
 site/img/             landing page images: screenshots, Pip's stages, share card, icons
 site/play.bundle.js   src/**/*.js concatenated in load order (node tools/bundle.mjs)
@@ -175,7 +176,12 @@ custom domain in `CNAME`. There is no build step: `index.html` is the landing
 page and `play.html` is the game, both running from the same `src/` and
 `assets/` folders. `.nojekyll` tells Pages to serve the files as they are.
 
+`press/` is the press kit (makemorepaperclips.com/press) and `playtest/` the
+playtest page, whose form emails a note to hello@makemorepaperclips.com or
+copies it for a text; both share `site/page.css`.
+
 `python3 tools/site/assets.py` rebuilds Pip's stages, the "in development"
-scenes and the icons in `site/img/`. The screenshots in `site/img/shots/` and
+scenes and the icons in `site/img/`. `python3 tools/site/presskit.py` rebuilds
+`press/more-press-kit.zip` (screenshots at 4x, the art, the factsheet). The screenshots in `site/img/shots/` and
 the factory loop (`site/img/line.webp`) are captures of the running game.
 

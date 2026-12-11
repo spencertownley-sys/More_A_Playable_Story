@@ -216,6 +216,10 @@
   .ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; padding: 0; list-style: none; }
   .content-note { font-size: 16px; line-height: 1.5; color: var(--cream-dim); margin: 14px 0 0; }
+  /* a slim strip under the HUD while the playtest runs */
+  .playtest-note { margin: 0; padding: 11px 0; background: #241616; border-bottom: 2px solid var(--orange-dk); font-size: 16px; line-height: 1.5; color: var(--cream); }
+  .playtest-note .wrap { max-width: 1280px; }
+  .playtest-note .pix { font-size: 10px; color: var(--orange); margin-right: 12px; white-space: nowrap; }
   .chips li { font: 8px/1 var(--px); color: var(--cream-dim); padding: 9px 10px; box-shadow: inset 0 0 0 2px var(--floor); }
   .hero-art { width: 100%; margin: 0; }
   .hero-art .frame { aspect-ratio: 4 / 3; }
@@ -427,6 +431,7 @@
 </header>
 
 <main>
+  <p class="playtest-note"><span class="wrap" style="display:block"><span class="pix">PLAYTESTING NOW</span>Help shape the final version: play it, then <a href="playtest/">send what broke, what dragged and what you'd change</a>.</span></p>
   <!-- Hero -->
   <section class="hero">
     <div class="wrap">
@@ -658,8 +663,10 @@
     <nav aria-label="Footer">
       <a href="play.html">PLAY</a>
       <a href="#how">CONTROLS</a>
+      <a href="playtest/">PLAYTEST</a>
+      <a href="press/">PRESS</a>
       <a href="#privacy">PRIVACY</a>
-      <a href="https://github.com/spencertownley-sys/More_A_Playable_Story/issues" rel="noopener">CONTACT</a>
+      <a href="mailto:hello@makemorepaperclips.com">CONTACT</a>
       <a href="https://github.com/spencertownley-sys/More_A_Playable_Story/releases/latest/download/more.html" rel="noopener">DOWNLOAD</a>
       <a href="https://github.com/spencertownley-sys/More_A_Playable_Story" rel="noopener">SOURCE</a>
     </nav>
