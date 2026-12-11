@@ -24,7 +24,7 @@
     const view = T.createView({ st, town, story: M.STORY.ch3, ui: { t: () => t } });
 
     const lines = [
-      { at: 22.5, y: 60, text: 'MORE', color: P.CREAM, scale: 2 },
+      { at: 22.5, y: 60, text: 'MORE.', color: P.CREAM, scale: 2 },
       { at: 24.5, y: 100, text: 'CLIPS MADE', color: P.STEEL_DK },
       { at: 24.5, y: 112, text: clips.toLocaleString('en-US'), color: P.WHITE },
       { at: 27.0, y: 140, text: 'THE COUNT STOPPED ON ' + (opts.date || 'OCT 31'), color: P.STEEL_DK },

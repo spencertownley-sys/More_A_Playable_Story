@@ -49,7 +49,6 @@
       by[t.to].into = tr;
       return tr;
     });
-    // relays with more than one way out start by sending everything the first way
     const calls = [];
     const net = { nodes, by, traces, calls };
     let emitT = 0;
@@ -272,7 +271,12 @@
       return tr.pts[0];
     }
 
-    by.a.mode = 0;
+    // The tutorial: the trunk starts on the south docks and the north docks on
+    // Warehouse 2, so orders only reach Warehouse 1 once the player has set
+    // both switches. Every other relay starts on its first way out.
+    const exitTo = (n, id) => n.exits.findIndex((tr) => tr.to === id);
+    by.a.mode = exitTo(by.a, 'c');
+    by.b.mode = exitTo(by.b, 'w2');
     return Object.assign(net, { awake, isSwitch, modeName, turn, opened, update, darken, dump, restore, at });
   };
 
