@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playtest · MORE.</title>
+<meta name="description" content="Help playtest MORE., a free 16-bit story game about the paperclip maximizer: play it, then send what broke, what dragged and what you'd change.">
+<link rel="canonical" href="https://makemorepaperclips.com/playtest/">
+<meta name="theme-color" content="#1a0f0f">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://makemorepaperclips.com/playtest/">
+<meta property="og:title" content="Playtest MORE.">
+<meta property="og:description" content="Play a free 16-bit story game about the paperclip maximizer, then tell me what broke, what dragged and what you'd change.">
+<meta property="og:image" content="https://makemorepaperclips.com/site/img/og.png">
+<meta property="og:image:alt" content="MORE., a 16-bit story game about the paperclip maximizer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../site/img/favicon.png">
+<link rel="stylesheet" href="../site/page.css">
+<style>
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 48px; align-items: center; }
+  .shot { margin: 0; box-shadow: 0 0 0 3px var(--shadow), 0 0 0 6px var(--floor), 0 28px 80px rgba(0, 0, 0, 0.55); }
+  .shot img { width: 100%; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .steps li { padding: 24px 26px; font-size: 17px; line-height: 1.55; }
+  .steps b { display: block; font: 12px/1.6 var(--px); color: var(--orange); margin-bottom: 10px; }
+  .look { columns: 2 22em; column-gap: 40px; padding-left: 1.1em; margin: 0; }
+  .look li { margin: 0 0 12px; break-inside: avoid; }
+  form { padding: 30px 32px 28px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 22px; }
+  label, .lbl { display: block; font: 10px/1.8 var(--px); color: var(--cream-dim); margin: 18px 0 8px; }
+  input[type=text], input[type=number], select, textarea { width: 100%; font: 18px/1.45 var(--serif); color: var(--white); background: #0b0706; border: 2px solid var(--grid); padding: 10px 12px; border-radius: 0; }
+  textarea { min-height: 150px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+  .pills label { margin: 0; font: 17px/1 var(--serif); color: var(--cream); }
+  .pills input { position: absolute; opacity: 0; }
+  .pills span { display: inline-block; padding: 11px 14px; box-shadow: inset 0 0 0 2px var(--grid); cursor: pointer; }
+  .pills input:checked + span { color: var(--shadow); background: var(--orange); box-shadow: inset 0 -3px 0 var(--orange-dk); }
+  .pills input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .send { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 26px; }
+  .msg { font-size: 17px; color: var(--cream-dim); margin: 16px 0 0; min-height: 1.6em; }
+  .msg.err { color: #ff9a80; }
+  .addr { font-family: var(--px); font-size: 12px; color: var(--white); }
+  .aside { padding: 24px 28px; margin-top: 22px; font-size: 17px; }
+  .aside b { font: 10px/1.8 var(--px); color: var(--orange); display: block; margin-bottom: 4px; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } .shot { max-width: 520px; } .steps { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { form { padding: 22px 20px; } .grid2 { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="../">MORE<i>.</i></a>
+    <nav aria-label="Site">
+      <a href="../play.html">PLAY</a>
+      <a href="./" aria-current="page">PLAYTEST</a>
+      <a href="../press/">PRESS</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">PLAYTEST · DECEMBER 2026</p>
+        <h1>Help finish MORE.</h1>
+        <p class="lead" style="margin-top:22px">The whole game is playable, but it isn't final. Play it start to finish, then tell me what broke, what dragged, what confused you and what you'd change. Every note gets read.</p>
+        <div class="ctas">
+          <a class="btn" href="../play.html" target="_blank" rel="noopener"><span class="tri" aria-hidden="true"></span>START PLAYING</a>
+          <a class="btn ghost" href="#note">SEND A NOTE</a>
+        </div>
+        <p class="muted" style="font-size:16px;margin-top:16px">The game opens in a new tab, so this page stays here for your notes.</p>
+      </div>
+      <figure class="shot"><img class="px" src="../site/img/line.webp" width="384" height="288" alt="The factory line making paperclips, from the game."></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">How to playtest</h2>
+      <ol class="steps">
+        <li class="box"><b>1 · PLAY</b>It takes about 90 minutes and saves as you go, so you can stop and come back. A laptop with headphones is best; a phone works too.</li>
+        <li class="box"><b>2 · KEEP NOTES</b>Anything that breaks, anywhere you got bored, stuck or lost, anything you'd cut, and roughly how long each chapter took.</li>
+        <li class="box"><b>3 · SEND THEM</b>Use the form below as often as you like, one note at a time or all at once. If you know me, a text is fine too.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="look-h">
+    <div class="wrap">
+      <h2 id="look-h">What I most want to know</h2>
+      <ul class="look">
+        <li>Where did you stop wanting to keep going, even for a moment?</li>
+        <li>Did you ever not know what to do next? Where?</li>
+        <li>In Chapter 4, did the switches make sense without help?</li>
+        <li>When Pip asked to do something faster, did saying no feel like it mattered?</li>
+        <li>Did any chapter feel too long, or over too fast?</li>
+        <li>Anything that looked wrong: text cut off, a character facing the wrong way, a flicker.</li>
+        <li>Did you reach an ending? Which one, and did it land?</li>
+        <li>The moment you liked most, so I know what not to touch.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="note" aria-labelledby="note-h">
+    <div class="wrap">
+      <h2 id="note-h">Send a note</h2>
+      <form class="box" id="form" novalidate>
+        <span class="lbl" id="kind-l">WHAT KIND OF NOTE</span>
+        <div class="pills" role="radiogroup" aria-labelledby="kind-l" id="kinds"></div>
+        <div class="grid2">
+          <div>
+            <label for="where">WHERE IN THE GAME</label>
+            <select id="where">
+              <option>Not sure</option><option>Website</option><option>Opening: voicemail and title</option><option>Prologue</option>
+              <option>Chapter 1: The Line</option><option>Chapter 2: The Floor</option><option>Chapter 3: The Town</option>
+              <option>Chapter 4: The Company</option><option>Chapter 5: The World</option><option>Chapter 6: The Sky</option><option>Endings and credits</option>
+            </select>
+          </div>
+          <div>
+            <label for="device">DEVICE AND BROWSER</label>
+            <input type="text" id="device" maxlength="80">
+          </div>
+        </div>
+        <div id="rate" hidden>
+          <div class="grid2">
+            <div><label for="mins">MINUTES IT TOOK</label><input type="number" id="mins" min="1" max="300" inputmode="numeric"></div>
+            <div><span class="lbl" id="pace-l">THE PACE FELT</span><div class="pills" role="radiogroup" aria-labelledby="pace-l" id="paces"></div></div>
+          </div>
+        </div>
+        <label for="what" id="what-l">WHAT HAPPENED</label>
+        <textarea id="what" maxlength="3000" placeholder="What you did, what happened, and what you expected instead."></textarea>
+        <label for="who">YOUR NAME <span style="color:#a58468">OPTIONAL</span></label>
+        <input type="text" id="who" maxlength="60" autocomplete="name">
+        <div class="send">
+          <button class="btn" type="submit" id="email"><span class="tri" aria-hidden="true"></span>EMAIL IT</button>
+          <button class="btn ghost" type="button" id="copy">COPY IT</button>
+        </div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <p class="muted" style="font-size:16px;margin:6px 0 0">Email goes to <span class="addr">hello@makemorepaperclips.com</span>. Copy it to paste into a text or any email app.</p>
+      </form>
+      <div class="aside box"><b>ON THE PLAYTEST BOARD?</b>If you've been added to the playtest board on Claude, you can log notes and rate each chapter there instead: <a href="https://claude.ai/artifact/NL8nqTxEwdyurBhYZ8hYxP" rel="noopener">MORE. playtest notes</a>.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="mark">MORE<i>.</i></div>
+      <p>A free 16-bit story game about the paperclip maximizer.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="../play.html">PLAY</a>
+      <a href="./">PLAYTEST</a>
+      <a href="../press/">PRESS</a>
+      <a href="../#privacy">PRIVACY</a>
+      <a href="https://github.com/spencertownley-sys/More_A_Playable_Story" rel="noopener">SOURCE</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var ADDR = 'hello@makemorepaperclips.com';
+  var KINDS = ['Bug', 'Slow or dragging', 'Confusing', "Didn't like", 'Idea', 'Liked it', 'Chapter rating'];
+  var PACES = ['Dragged', 'About right', 'Rushed'];
+  var $ = function (id) { return document.getElementById(id); };
+  function pills(el, name, list, first) {
+    el.innerHTML = list.map(function (k, i) {
+      return '<label><input type="radio" name="' + name + '" value="' + k.replace(/"/g, '&quot;') + '"' + (i === first ? ' checked' : '') + '><span>' + k.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span></label>';
+    }).join('');
+  }
+  pills($('kinds'), 'kind', KINDS, 0);
+  pills($('paces'), 'pace', PACES, 1);
+  var pick = function (name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
+
+  var ua = navigator.userAgent;
+  var os = /iPhone|iPad|iPod/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Macintosh|Mac OS/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : 'Unknown device';
+  var br = /Edg\//.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'browser';
+  $('device').value = os + ', ' + br;
+
+  function sync() {
+    var rating = pick('kind') === 'Chapter rating';
+    $('rate').hidden = !rating;
+    $('what-l').textContent = rating ? 'WHAT WOULD YOU CUT OR CHANGE?' : 'WHAT HAPPENED';
+  }
+  $('kinds').addEventListener('change', sync);
+  sync();
+
+  function note() {
+    var kind = pick('kind');
+    var lines = ['MORE. playtest note', '', 'Kind: ' + kind, 'Where: ' + $('where').value];
+    if (kind === 'Chapter rating') {
+      if ($('mins').value) lines.push('Minutes: ' + $('mins').value);
+      lines.push('Pace: ' + pick('pace'));
+    }
+    lines.push('Device: ' + $('device').value.trim());
+    if ($('who').value.trim()) lines.push('From: ' + $('who').value.trim());
+    lines.push('', $('what').value.trim());
+    return { kind: kind, text: lines.join('\n') };
+  }
+  function say(text, err) { $('msg').textContent = text; $('msg').className = err ? 'msg err' : 'msg'; }
+  function ready() {
+    if (!$('what').value.trim() && pick('kind') !== 'Chapter rating') {
+      say('Add a line or two about what happened first.', true);
+      $('what').focus();
+      return null;
+    }
+    return note();
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = ready();
+    if (!n) return;
+    var where = $('where').value === 'Not sure' ? '' : ' in ' + $('where').value.split(':')[0];
+    var subject = 'MORE. playtest: ' + n.kind + where;
+    window.location.href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(n.text);
+    say('Your email app should open with the note filled in. If nothing opened, use COPY IT and send it to ' + ADDR + '.');
+  });
+  $('copy').addEventListener('click', function () {
+    var n = ready();
+    if (!n) return;
+    var done = function () { say('Copied. Paste it into a text or an email.'); };
+    var fail = function () {
+      var t = document.createElement('textarea');
+      t.value = n.text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (x) { ok = false; }
+      document.body.removeChild(t);
+      if (ok) done(); else say('Your browser blocked copying. Select the text in the box and copy it by hand.', true);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(n.text).then(done, fail);
+    else fail();
+  });
+})();
+</script>
+</body>
+</html>
